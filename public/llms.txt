@@ -4,7 +4,7 @@
 
 ## Getting started
 - [Reference library](https://pcbart.wiki-power.com/): search original layer recipes, design techniques and fabrication risks.
-- [StencilPro](https://pcbart.wiki-power.com/stencilpro/): local PNG, JPEG or WebP to closed editable SVG paths with holes. Millimetre scaling, threshold, inversion, approximate width, gap and island checks and JSON report. No upload or manufacturing validation.
+- [PCB Stencil Studio](https://pcbart.wiki-power.com/stencilpro/): local PNG, JPEG or WebP to closed editable SVG paths with holes. Millimetre scaling, threshold, inversion, approximate width, gap and island checks and JSON report. No upload or manufacturing validation.
 - [Design guide](https://pcbart.wiki-power.com/guides/): layer palette, cutouts and production checks.
 - [MCP and CLI](https://pcbart.wiki-power.com/developers/): setup for Codex/Claude and six read-only tools.
 - [Source repository](https://github.com/linyuxuanlin/pcbart-reference): code, SVG examples, tests.

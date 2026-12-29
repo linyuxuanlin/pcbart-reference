@@ -95,7 +95,7 @@ const header = (p = '', active = '') => `<a class="skip-link" href="#main">跳�
 <header class="mast"><div class="wrap nav">${mark(p)}
 <nav aria-label="主导航">${[
   ['#library', '参考库'],
-  ['stencilpro/', 'StencilPro'],
+  ['stencilpro/', 'Stencil Studio'],
   ['#preflight', '工艺预筛'],
   ['guides/', '指南'],
   ['developers/', '开发者'],
@@ -129,8 +129,8 @@ mainSchema['@graph'].push({
 write(
   'index.html',
   head(
-    'PCB Art Reference · PCB 艺术图谱、StencilPro 与工艺预筛',
-    '20 张原创 PCB 艺术样本。拆看铜、阻焊、丝印与机械切口，下载 SVG，使用 StencilPro 在本地提取位图轮廓，按毫米预筛工艺余量。',
+    'PCB Art Reference · PCB 艺术图谱、PCB Stencil Studio 与工艺预筛',
+    '20 张原创 PCB 艺术样本。拆看铜、阻焊、丝印与机械切口，下载 SVG，使用 PCB Stencil Studio 在本地提取位图轮廓，按毫米预筛工艺余量。',
     base + '/',
     '',
     mainSchema,
@@ -147,7 +147,7 @@ ${['all', ...categories].map((c) => `<button data-category-filter="${c}" aria-pr
 <div id="tiles" class="tiles">${catalog.cases.map(caseCard).join('\n')}</div>
 <div class="state" id="no-results" hidden><h2>没有匹配的样本</h2><p>试试「开窗」或「ENIG」，也可以清除筛选。</p><button class="secondary" id="empty-reset">查看全部</button></div>
 <noscript>浏览样本和阅读配方无需脚本。搜索、生成 Brief 和运行预筛需要 JavaScript。</noscript></section>
-<a class="tool-jump" href="stencilpro/"><strong>StencilPro</strong><span>在本机把位图转成可编辑的 SVG 轮廓</span><b>↗</b></a>
+<a class="tool-jump" href="stencilpro/"><strong>PCB Stencil Studio</strong><span>在本机把位图转成可编辑的 SVG 轮廓</span><b>↗</b></a>
 <section id="preflight" class="section"><div class="section-head"><div><span class="eyebrow">GEOMETRY / MM</span><h2>工艺预筛</h2></div><p>填入在 CAD 中测得的尺寸。空项保留为未知，预筛结果仅供复核。</p></div>
 <div class="review-layout"><div class="panel">${checkForm()}</div><div class="result-panel" id="review-results" aria-live="polite"><span class="eyebrow">REPORT</span><h3>等待测量</h3><p>可先载入示例，看看哪些尺寸需要复核。</p><p>${core.DISCLAIMER}</p><a href="sources/">核对工艺来源 ↗</a></div></div></section>
 </main>${footer()}
@@ -221,7 +221,7 @@ for (const c of catalog.cases) {
 <section class="section"><div class="section-head"><div><span class="eyebrow">LAYER STUDY</span><h2>材料分层</h2></div><p>${c.layers}</p></div>
 <div class="plates">${['covered', 'exposed', 'silk'].map((k, i) => `<figure>${isolate(k)}<figcaption>0${i + 1}　${names[k]} <small>${['F.Cu 覆油区', 'F.Cu 开窗区', 'F.SilkS'][i]}</small></figcaption></figure>`).join('')}</div>
 <p class="tiny">三幅均保留板形，按外观拆解。F.Mask 表示阻焊开窗。暗纹示意覆油铜，可能延伸至亮面下方。请勿直接作为制板图层。</p></section>
-<div class="columns section"><article><span class="eyebrow">LAYOUT</span><h2>构图步骤</h2><p>${c.recipe}</p><a href="../../stencilpro/">用 StencilPro 提取轮廓 ↗</a></article>
+<div class="columns section"><article><span class="eyebrow">LAYOUT</span><h2>构图步骤</h2><p>${c.recipe}</p><a href="../../stencilpro/">用 PCB Stencil Studio 提取轮廓 ↗</a></article>
 <article><span class="eyebrow">FABRICATION</span><h2>容易出错的地方</h2><p>${c.risk}</p><a href="../../#preflight">检查自己的测量值 ↗</a></article></div>
 <div class="columns section"><article><span class="eyebrow">CREDITS</span><h2>来源与许可</h2><p>${c.provenance.origin} ${c.provenance.rights}</p><a href="../../sources/">查看署名方式 ↗</a></article><ul class="source-list">${sourceLinks.map((s) => `<li>${link(s.url, s.title)}<small>${s.type === 'study' ? '延伸阅读 · ' : ''}${s.scope}</small></li>`).join('')}</ul></div>
 <section class="section"><h2>同类样本</h2><div class="plates">${catalog.cases
@@ -282,7 +282,7 @@ docs(
       [
         4,
         '在成品尺寸复测',
-        '确认导入宽高与画布边界。测窄线、负形、阻焊桥、字高和点阵，尤其留意转角、缩放后的间隙。位图可先用 StencilPro 试阈值，随后在 CAD 确认几何。',
+        '确认导入宽高与画布边界。测窄线、负形、阻焊桥、字高和点阵，尤其留意转角、缩放后的间隙。位图可先用 PCB Stencil Studio 试阈值，随后在 CAD 确认几何。',
       ],
       [
         5,
@@ -299,7 +299,7 @@ docs(
 );
 docs(
   '来源与许可',
-  'PCB Art Reference 原创样本和 StencilPro 示例的许可、制造工艺文档与公开作品学习链接。',
+  'PCB Art Reference 原创样本和 PCB Stencil Studio 示例的许可、制造工艺文档与公开作品学习链接。',
   'sources',
   docIntro(
     'PROVENANCE / 02',
@@ -307,7 +307,7 @@ docs(
     '样本由代码独立绘制。外部链接用于核对工艺或延伸阅读，原作权利归各自作者。',
   ) +
     `
-<section class="columns"><article><h2>使用原创内容</h2><p>20 张 SVG、配方、指南和 StencilPro 内置示例「子午线」采用 ${license}。可以改编与再分发，请附原作者、来源、许可链接和改动说明。</p><p>署名示例　PCB Art Reference，${base}/，CC BY 4.0，已调整线宽。</p></article>
+<section class="columns"><article><h2>使用原创内容</h2><p>20 张 SVG、配方、指南和 PCB Stencil Studio 内置示例「子午线」采用 ${license}。可以改编与再分发，请附原作者、来源、许可链接和改动说明。</p><p>署名示例　PCB Art Reference，${base}/，CC BY 4.0，已调整线宽。</p></article>
 <article><h2>使用代码与工具</h2><p>代码采用 ${link('https://opensource.org/license/mit', 'MIT')} 许可。自己的图片仍按原授权使用，工具不会替图片授予许可。所有板图均为概念示意，未经打样或制造验证。</p><a href="../catalog.json">下载目录与来源 JSON ↓</a></article></section>
 ${['工艺与 CAD 文档', '公开作品与教程']
   .map(
@@ -364,16 +364,16 @@ args = ["/absolute/path/pcbart-reference/mcp.cjs"]</code></pre><h3>Claude Deskto
     .map(([n, d, a]) => `<div><h3><code>${n}</code></h3><p>${E(d)}</p><pre><code>${E(a)}</code></pre></div>`)
     .join(
       '',
-    )}</div></section><section class="panel"><h2>机器可读资源</h2><ul><li><a href="../catalog.json">catalog.json</a>：全部概念、来源及许可。</li><li><a href="../rules.json">rules.json</a>：预筛阈值与限制说明。</li><li><a href="../llms.txt">llms.txt</a>：AI 导览及稳定入口。</li><li><a href="../sitemap.xml">sitemap.xml</a>：静态案例与文档。</li></ul><p><a href="../stencilpro/">StencilPro</a> 使用按行排列的 gray 灰度值（0 至 255）。width 和 height 为像素数，widthMm 和可选 heightMm 为画布毫米数。可选 threshold、invert、minWidth、minGap、minArea 与网页同义。CLI 省略 svg 可获取含报告的 JSON。MCP 仅传小矩阵，请求限 100 万字符。</p><p>建议 Agent 将原创概念转为设计 brief，再实测几何、审核授权与 DRC。本工具不执行购买、下单或 CAD 改写。</p></section>`,
+    )}</div></section><section class="panel"><h2>机器可读资源</h2><ul><li><a href="../catalog.json">catalog.json</a>：全部概念、来源及许可。</li><li><a href="../rules.json">rules.json</a>：预筛阈值与限制说明。</li><li><a href="../llms.txt">llms.txt</a>：AI 导览及稳定入口。</li><li><a href="../sitemap.xml">sitemap.xml</a>：静态案例与文档。</li></ul><p><a href="../stencilpro/">PCB Stencil Studio</a> 使用按行排列的 gray 灰度值（0 至 255）。width 和 height 为像素数，widthMm 和可选 heightMm 为画布毫米数。可选 threshold、invert、minWidth、minGap、minArea 与网页同义。CLI 省略 svg 可获取含报告的 JSON。MCP 仅传小矩阵，请求限 100 万字符。</p><p>建议 Agent 将原创概念转为设计 brief，再实测几何、审核授权与 DRC。本工具不执行购买、下单或 CAD 改写。</p></section>`,
 );
 
 const dimension = (name, label, value) =>
   `<label>${label}<input type="number" step="any" min="0.001" max="1000" name="${name}" value="${value}" required inputmode="decimal"></label>`;
 docs(
-  'StencilPro',
+  'PCB Stencil Studio',
   '本地位图转可编辑 SVG 轮廓工具。支持 PNG、JPEG、WebP，调整阈值、反相和毫米尺寸，保留孔洞，近似筛查线宽、间隙和小孤岛，可下载 JSON 报告。',
   'stencilpro',
-  docIntro('LOCAL TOOL / 01', 'StencilPro', '将位图转成闭合 SVG 轮廓。图像在本机处理，不上传。') +
+  docIntro('LOCAL TOOL / 01', 'PCB Stencil Studio', '将位图转成闭合 SVG 轮廓。图像在本机处理，不上传。') +
     `
 <noscript>本工具需要 JavaScript。也可以在本地用 CLI 处理灰度矩阵。</noscript>
 <div class="workbench">
@@ -441,7 +441,7 @@ write(
   'llms.txt',
   '# PCB Art Reference\n\n> Open-source local-first PCB art reference library and conservative manufacturability screening. 20 original concepts; not Gerber, CAD DRC or factory DFM. Chinese content with bilingual titles.\n\n## Getting started\n- [Reference library](' +
     base +
-    '/): search original layer recipes, design techniques and fabrication risks.\n- [StencilPro](' +
+    '/): search original layer recipes, design techniques and fabrication risks.\n- [PCB Stencil Studio](' +
     base +
     '/stencilpro/): local PNG, JPEG or WebP to closed editable SVG paths with holes. Millimetre scaling, threshold, inversion, approximate width, gap and island checks and JSON report. No upload or manufacturing validation.\n- [Design guide](' +
     base +

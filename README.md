@@ -1,8 +1,8 @@
 # PCB Art Reference
 
-> 20 张原创 PCB 艺术样本、分层配方、StencilPro 本地轮廓工具和工艺预筛。
+> 20 张原创 PCB 艺术样本、分层配方、PCB Stencil Studio 本地轮廓工具和工艺预筛。
 
-[打开网页 / Live site](https://pcbart.wiki-power.com/) · [StencilPro](public/stencilpro/index.html) · [设计指南](https://pcbart.wiki-power.com/guides/) · [MCP / CLI](https://pcbart.wiki-power.com/developers/) · [来源与许可](https://pcbart.wiki-power.com/sources/)
+[打开网页 / Live site](https://pcbart.wiki-power.com/) · [PCB Stencil Studio](public/stencilpro/index.html) · [设计指南](https://pcbart.wiki-power.com/guides/) · [MCP / CLI](https://pcbart.wiki-power.com/developers/) · [来源与许可](https://pcbart.wiki-power.com/sources/)
 
 ## 用途
 
@@ -14,7 +14,7 @@
 
 **所有图均为未打样的概念示意，不是 Gerber、生产文件、颜色保证或电气/机械验证。** 普通 FR4 筛查阈值是本项目的保守余量。厂商规则因材料、铜厚、阻焊、表面处理和加工选择而变。最终应以实际 PCB CAD DRC、逐层 Gerber 与钻孔复核、厂家 DFM 和实物样本为准。
 
-## StencilPro
+## PCB Stencil Studio
 
 在本地站点打开 `/stencilpro/`。选择静态 PNG、JPEG 或 WebP，调整灰度阈值与反相，用毫米设定包含留白的整张画布。锁定比例时修改宽或高会联动另一项。点击筛查项可定位抽样位置，白圈标出最小值，再点「放大」检查边界。导出的复合路径不含原图、标记或本地文件名。
 
@@ -111,6 +111,6 @@ With the local server running, use Playwright installed in your own environment:
 PW_PATH=/path/to/playwright node scripts/ui-smoke.cjs
 TEST_URL=https://pcbart.wiki-power.com/ PW_PATH=/path/to/playwright node scripts/ui-smoke.cjs
 ```
-Optional `CHROME_PATH`, `TEST_PROXY` and `SCREENSHOT_DIR`. Test four responsive sizes, library filters, generated brief/download, preflight report, case layer toggles, no-JS content, source metadata and StencilPro. The browser suite encodes local PNG, JPEG and WebP fixtures, checks the downloaded SVG and report and asserts no requests during tracing.
+Optional `CHROME_PATH`, `TEST_PROXY` and `SCREENSHOT_DIR`. Test four responsive sizes, library filters, generated brief/download, preflight report, case layer toggles, no-JS content, source metadata and PCB Stencil Studio. The browser suite encodes local PNG, JPEG and WebP fixtures, checks the downloaded SVG and report and asserts no requests during tracing.
 
 Adoption can be evaluated with aggregate GitHub stars, issues, downloads/traffic (subject to GitHub's retention) and Cloudflare aggregate page requests if available. Bot traffic and internal smoke tests are not customers. No user identifiers or data collection are added by this site.

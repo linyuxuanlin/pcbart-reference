@@ -107,5 +107,5 @@ for (let mask = 0; mask < 512; mask++) {
   }
 }
 console.log(
-  'PASS StencilPro geometry, 512 raster round trips, width/gap/island screening, limits and invalid input',
+  'PASS PCB Stencil Studio geometry, 512 raster round trips, width/gap/island screening, limits and invalid input',
 );

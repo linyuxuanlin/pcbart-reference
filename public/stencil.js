@@ -200,7 +200,7 @@
         w +
         ' ' +
         h +
-        '" preserveAspectRatio="none"><title>StencilPro contour</title><desc>Editable concept only. Check dimensions in CAD.</desc><path fill-rule="evenodd" d="' +
+        '" preserveAspectRatio="none"><title>PCB Stencil Studio contour</title><desc>Editable concept only. Check dimensions in CAD.</desc><path fill-rule="evenodd" d="' +
         rings.join('') +
         '"/></svg>'
       : null;
