@@ -1,45 +1,544 @@
-const fs=require('node:fs'),path=require('node:path');
-const root=path.join(__dirname,'..'),catalog=require('../catalog.json');
-const colors={'深绿':'#17483b','黑色':'#242b2c','紫色':'#4c335e','海军蓝':'#253c58','黑色透明示意':'#171b1d'};
-const gold='#d4b46e',silver='#b9c8cb',white='#f2ecd9',canvas='#e8e5db';
-const circle=(x,y,r,attr='')=>`<circle cx="${x}" cy="${y}" r="${r}" ${attr}/>`;
-const rect=(x,y,w,h,r=0,attr='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${attr}/>`;
-const P=(d,attr='')=>`<path d="${d}" ${attr}/>`;
-const pathline=(d,w=3,color='currentColor')=>P(d,`fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
-const line=(x1,y1,x2,y2,w=3)=>pathline(`M${x1} ${y1}L${x2} ${y2}`,w);
-const txt=(x,y,t,size=10,attr='')=>`<text x="${x}" y="${y}" font-family="monospace" font-size="${size}" ${attr}>${t}</text>`;
-const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-const arc=(cx,cy,r,a,b)=>{const rad=x=>x*Math.PI/180;return `M${(cx+r*Math.cos(rad(a))).toFixed(2)},${(cy+r*Math.sin(rad(a))).toFixed(2)} A${r},${r} 0 ${b-a>180?1:0} 1 ${(cx+r*Math.cos(rad(b))).toFixed(2)},${(cy+r*Math.sin(rad(b))).toFixed(2)}`;};
-const settings={};
-settings['aurora-rings']={exposed:rep(5,i=>pathline(arc(174,108,19+i*13,(-65+i*21),230+i*21),i===4?4:3)),silk:rep(9,i=>{const a=(i*29-104)*Math.PI/180;return line(174+77*Math.cos(a),108+77*Math.sin(a),174+84*Math.cos(a),108+84*Math.sin(a),1.4)})+txt(278,173,'A-01',9)};
-settings['river-lines']={exposed:rep(5,i=>pathline(`M55 ${67+i*16} C110 ${26+i*17}, 134 ${148+i*7}, 190 ${74+i*16} S266 ${37+i*14}, 305 ${80+i*14}`,i%2?3:5)),silk:txt(51,179,'TIDE / 02',10)};
-settings['prism-facets']={exposed:P('M58 154L119 50 172 112 119 154Z')+P('M182 111L230 48 294 154 231 154Z')+P('M130 165L178 121 220 165Z'),covered:P('M59 154L119 50 119 154Z')+P('M230 48L294 154 230 154Z'),silk:pathline('M52 163L119 43L177 110L230 41L305 162',1.8)};
-settings['pixel-field']={exposed:rep(9,i=>rep(6,j=>{const radius=Math.max(1.5,5.4-i*.42+(j===2?.5:0));return (i+j)%7===0?'':circle(64+i*27,60+j*17,radius)})),silk:line(52,169,294,169,1.5)+txt(52,181,'FIELD / 04',8)};
-settings['circuit-labyrinth']={exposed:rep(5,i=>{const x=55+i*15,y=53+i*14;return pathline(`M${x} ${y} H${306-i*15} V${166-i*13} H${x+25} V${y+24} H${275-i*19}`,3.5)+circle(x,y,4)+circle(275-i*19,y+24,4)}),silk:txt(57,183,'LABYRINTH',8)};
-settings['contour-map']={silk:rep(6,i=>P(`M${64+i*12} ${106-i*3} C${54+i*13} ${43+i*7},${136+i*8} ${37+i*9},${188+i*1} ${55+i*10} S${298-i*10} ${100+i*2},${281-i*9} ${136-i*4} S${167+i*8} ${180-i*6},${127+i*8} ${155-i*5} S${55+i*9} ${150-i*3},${64+i*12} ${106-i*3}Z`,'fill="none" stroke="currentColor" stroke-width="2"'))+txt(66,178,'CONTOUR',8)};
-settings['type-grid']={exposed:circle(284,62,4)+circle(284,76,4),silk:txt(54,94,'08',42,'font-weight="bold"')+txt(55,112,'MEASURE / 01',9)+line(53,132,303,132,2.8)+rep(21,i=>line(54+i*12.3,132,54+i*12.3,143+(i%5===0?9:0),1.5))+txt(53,170,'0',9)+txt(171,170,'50',9)+txt(283,170,'100',9)};
-settings['ink-negative']={silk:P('M58 55H302V159H58Z M105 107A36 36 0 1 0 177 107A36 36 0 1 0 105 107Z M211 77H273V137H211Z','fill-rule="evenodd"')+txt(58,178,'NEGATIVE / WHITE',8)};
-settings['guideline-weave']={silk:rep(9,i=>rep(5,j=>{const x=62+i*26,y=60+j*23;return (i+j)%2?line(x-8,y-8,x+8,y+8,2):line(x-8,y+8,x+8,y-8,2)}))+pathline('M53 168H305',1.4)};
-settings['orbit-window']={exposed:pathline(arc(174,105,68,20,280),6)+pathline(arc(174,105,57,100,310),3),cuts:circle(174,105,38,`fill="${canvas}" stroke="#101a19" stroke-width="2"`),silk:txt(54,175,'ORBIT / OPEN',9)+circle(275,62,5)};
-settings['slot-bridge']={exposed:rep(3,i=>pathline(`M${75+i*77} 59H${105+i*77} M${75+i*77} 155H${105+i*77}`,4)),cuts:rep(3,i=>rect(76+i*77,72+(i===1?7:0),24,i===1?66:82,12,`fill="${canvas}" stroke="#101a19" stroke-width="2"`)),silk:txt(55,178,'SLOT / 3',8)};
-settings['scallop-silhouette']={outline:'M30 36Q30 24 42 24H318Q330 24 330 36V180Q330 192 318 192H232Q218 192 218 178Q218 164 203 164Q188 164 188 178Q188 192 174 192H143Q129 192 129 178Q129 164 114 164Q99 164 99 178Q99 192 85 192H42Q30 192 30 180Z',exposed:rep(4,i=>pathline(`M56 ${55+i*19} Q115 ${94+i*12} 176 ${55+i*19} T303 ${55+i*19}`,4)),silk:txt(55,153,'SCALLOP',8)};
-settings['hinge-pair']={exposed:pathline('M56 68H122V114H161 M304 148H237V102H199',5)+circle(56,68,5)+circle(304,148,5),cuts:rect(146,46,22,62,11,`fill="${canvas}" stroke="#101a19" stroke-width="2"`)+rect(192,108,22,62,11,`fill="${canvas}" stroke="#101a19" stroke-width="2"`),silk:line(180,48,180,168,1.2)+txt(56,171,'PAIR / 13',8)};
-settings['gold-on-black']={exposed:P('M75 57H182L279 110 182 162H75L140 110Z')+circle(288,110,10),silk:txt(53,180,'GILDED / 14',8)};
-settings['covered-copper']={covered:rep(5,i=>P(`M${51+i*51} 54L${77+i*51} 106 ${51+i*51} 158H${79+i*51}L${103+i*51} 106 ${79+i*51} 54Z`)),exposed:P('M142 81L166 105 142 129 158 129 182 105 158 81Z'),silk:txt(51,175,'COPPER UNDER MASK',7)};
-settings['clear-mask']={covered:rep(6,i=>pathline(`M56 ${59+i*16}H304`,3.4))+rep(10,i=>pathline(`M${62+i*26} 51V151`,3.4)),exposed:rep(3,i=>circle(95+i*84,106,9)),silk:txt(53,177,'CLEAR MASK • Concept',8)};
-settings['silver-accents']={exposed:P('M72 54H174L143 106H72Z')+P('M190 110H288V161H160Z')+circle(249,75,18),silk:pathline('M55 165L307 51',2)+txt(56,180,'SILVER / 17',8)};
-settings['dual-tone']={exposed:rep(4,i=>pathline(arc(124,109,21+i*11,-90,90),7)),silk:rep(4,i=>pathline(arc(236,109,21+i*11,90,270),7))+line(179,45,179,171,1.3)};
-settings['specimen-tag']={exposed:P('M67 60L160 60 183 106 160 152H67L43 106Z')+P('M75 80L149 80 162 106 149 131H75L62 106Z','fill="#17483b"'),silk:txt(209,80,'SAMPLE',12)+txt(209,109,'No.19',20,'font-weight="bold"')+line(209,125,290,125,2)+txt(209,145,'PCB STUDY',9)+rect(46,39,269,137,9,'fill="none" stroke="currentColor" stroke-width="1.4"')};
-settings['calibration-tile']={exposed:rect(55,55,69,45,3)+rect(147,55,69,45,3)+rect(239,55,69,45,3)+rep(5,i=>line(64+i*12,117,64+i*12,151,4)),covered:rect(147,55,69,45,3)+rect(147,113,69,45,3),silk:rep(4,i=>line(244,120+i*9,301,120+i*9,2))+rep(3,i=>txt(55+i*92,172,['CU+OPEN','MASK','SILK'][i],8))+rect(51,51,261,111,4,'fill="none" stroke="currentColor" stroke-width="1.2"')};
-function render(c){
- const a=settings[c.id]; if(!a)throw Error('No art for '+c.id);
- const base=colors[c.mask],finish=c.finish==='HASL'?silver:gold;
- const outline=a.outline||'M43 24H317Q330 24 330 37V179Q330 192 317 192H43Q30 192 30 179V37Q30 24 43 24Z';
- const coated=c.id==='clear-mask'?'#9c7447':c.id==='calibration-tile'?'#58524b':c.mask==='深绿'?'#2e6652':c.mask==='紫色'?'#6d5278':'#415468';
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 216" role="img" aria-label="${c.title} — 原创 PCB 工艺概念图"><defs><linearGradient id="${c.id}-metal" x2="1" y2="1"><stop stop-color="${finish}"/><stop offset=".55" stop-color="${finish}"/><stop offset="1" stop-color="${c.finish==='HASL'?'#9dacb0':'#a98948'}"/></linearGradient></defs><rect width="360" height="216" rx="12" fill="${canvas}"/><g data-layer="board"><path d="${outline}" transform="translate(0 4)" fill="#121a18" opacity=".35"/><path d="${outline}" fill="${base}" stroke="#192420" stroke-width="1.2"/><path d="${outline}" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="1.5"/></g><g data-layer="covered" fill="${coated}" color="${coated}">${a.covered||''}</g><g data-layer="exposed" fill="url(#${c.id}-metal)" color="${finish}">${a.exposed||''}</g><g data-layer="silk" fill="${white}" color="${white}">${a.silk||''}</g><g data-layer="cuts">${a.cuts||''}</g></svg>`;
+'use strict';
+// Artwork is authored at 10 units/mm. The groups describe visible material
+// regions, not additive process layers. Metal implies copper under an opening.
+const fs = require('node:fs'),
+  path = require('node:path'),
+  catalog = require('../catalog.json');
+const pub = path.resolve(__dirname, '../public');
+const palettes = {
+  深绿: ['#09443b', '#1a6253'],
+  黑色: ['#191b1e', '#343739'],
+  紫色: ['#46274a', '#693f69'],
+  海军蓝: ['#112e50', '#235178'],
+  红色: ['#8b3027', '#ae4935'],
+  白色: ['#efe9d9', '#d9cdb6'],
+  透明阻焊: ['#24201d', '#c57949'],
+};
+const n = (v) => +v.toFixed(2),
+  repeat = (m, fn) => Array.from({ length: m }, (_, i) => fn(i)).join('');
+const xy = (x, y) => n(x) + ' ' + n(y),
+  point = (x, y, r, a) => xy(x + r * Math.cos((a * Math.PI) / 180), y + r * Math.sin((a * Math.PI) / 180));
+const stroke = (w) => (w ? 'fill="none" stroke="currentColor" stroke-width="' + n(w) + '"' : '');
+const p = (d, w) => '<path d="' + d + '" ' + stroke(w) + '/>';
+const circle = (x, y, r, w) =>
+  '<circle cx="' + n(x) + '" cy="' + n(y) + '" r="' + n(r) + '" ' + stroke(w) + '/>';
+const box = (x, y, w, h, r = 0, s) =>
+  '<rect x="' +
+  n(x) +
+  '" y="' +
+  n(y) +
+  '" width="' +
+  n(w) +
+  '" height="' +
+  n(h) +
+  '" rx="' +
+  r +
+  '" ' +
+  stroke(s) +
+  '/>';
+const move = (x, y, art, a = 0) =>
+  '<g transform="translate(' + xy(x, y) + ') rotate(' + n(a) + ')">' + art + '</g>';
+const line = (x, y, X, Y, w = 3) => p('M' + xy(x, y) + 'L' + xy(X, Y), w);
+const arc = (x, y, r, a, b, w = 3) =>
+  p('M' + point(x, y, r, a) + 'A' + xy(r, r) + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + point(x, y, r, b), w);
+const ray = (x, y, r, R, a, w = 3) => p('M' + point(x, y, r, a) + 'L' + point(x, y, R, a), w);
+const star = (x, y, r) =>
+  move(x, y, p('M0 ' + -r + 'Q2 -2 ' + r + ' 0Q2 2 0 ' + r + 'Q-2 2 ' + -r + ' 0Q-2 -2 0 ' + -r + 'Z'));
+const cross = (x, y, r = 10) => line(x - r, y, x + r, y, 2.5) + line(x, y - r, x, y + r, 2.5);
+const polar = (x, y, r, R, m, offset = 0) =>
+  repeat(m, (i) => ray(x, y, r, R + (i % 5 ? 0 : 9), (360 * i) / m + offset, 3));
+// Draw lettering as paths so downloads remain self-contained across editors.
+const alphabet = {
+  A: '08 40 88|26 66',
+  B: '08 00 60 81 83 64 04|64 85 87 68 08',
+  C: '81 70 20 02 06 28 78 87',
+  D: '00 60 82 86 68 08 00',
+  E: '80 00 08 88|04 64',
+  F: '80 00 08|04 64',
+  G: '81 70 20 02 06 28 68 86 84 54',
+  H: '00 08|80 88|04 84',
+  I: '10 70|40 48|18 78',
+  J: '10 80 86 68 28 06',
+  K: '00 08|80 04 88',
+  L: '00 08 88',
+  M: '08 00 44 80 88',
+  N: '08 00 88 80',
+  O: '20 60 82 86 68 28 06 02 20',
+  P: '08 00 60 82 64 04',
+  Q: '20 60 82 86 68 28 06 02 20|55 88',
+  R: '08 00 60 82 64 04|44 88',
+  S: '80 20 02 24 64 86 68 08',
+  T: '00 80|40 48',
+  U: '00 06 28 68 86 80',
+  V: '00 48 80',
+  W: '00 18 44 78 80',
+  X: '00 88|08 80',
+  Y: '00 44 80|44 48',
+  Z: '00 80 08 88',
+  0: '20 60 82 86 68 28 06 02 20|17 71',
+  1: '22 40 48|18 78',
+  2: '01 20 60 82 83 08 88',
+  3: '00 80 44 64 86 68 08',
+  4: '60 05 85|60 68',
+  5: '80 00 04 64 86 68 08',
+  6: '80 20 02 06 28 68 86 64 04',
+  7: '00 80 28',
+  8: '20 60 82 64 24 02 20|24 06 28 68 86 64',
+  9: '08 68 86 82 60 20 02 24 84',
+  '/': '18 70',
+  '.': '47 48',
+  '-': '14 74',
+  '+': '14 74|41 47',
+};
+function type(x, y, str, h = 15, w = 2.5, space = 1.18) {
+  let d = '';
+  [...str].forEach((ch, j) => {
+    if (ch === ' ') return;
+    for (const segment of alphabet[ch].split('|'))
+      d +=
+        'M' +
+        segment
+          .split(' ')
+          .map((t) => xy(x + h * (j * space + t[0] * 0.09375), y + (h * t[1]) / 8))
+          .join('L');
+  });
+  return p(d, w);
 }
-const enriched={...catalog,cases:catalog.cases.map(c=>({...c,svg:render(c),asset:'examples/'+c.id+'.svg'}))};
-fs.mkdirSync(path.join(root,'public/examples'),{recursive:true});
-for(const c of enriched.cases)fs.writeFileSync(path.join(root,'public',c.asset),c.svg+'\n');
-fs.writeFileSync(path.join(root,'public/catalog.js'),'window.PCB_ART_CATALOG = '+JSON.stringify(enriched)+';\n');
-console.log('Generated',enriched.cases.length,'original SVG visuals and offline data bundle.');
+function compose(c) {
+  let covered = '',
+    exposed = '',
+    silk = '',
+    cuts = '',
+    outline = box(0, 0, 840, 520, 17);
+  const id = String(c.number).padStart(2, '0');
+  const folio = (label) => type(36, 36, label) + type(760, 36, id);
+  const grid = (dx = 40, dy = 40) =>
+    repeat(19, (i) => repeat(11, (j) => circle(60 + i * dx, 60 + j * dy, 2)));
+  switch (c.number) {
+    case 1: {
+      // A split annular escapement and an eccentric satellite.
+      const X = 404,
+        Y = 260;
+      covered =
+        repeat(2, (i) => circle(X, Y, 234 + i * 12, 5)) +
+        polar(X, Y, 114, 196, 96) +
+        repeat(2, (i) =>
+          move(
+            i ? 840 : 0,
+            i ? 520 : 0,
+            repeat(7, (j) => line(34, 185 + 13 * j, 142, 185 + 13 * j, 4)),
+            180 * i,
+          ),
+        );
+      exposed =
+        circle(X, Y, 223, 4) +
+        circle(X, Y, 210, 3) +
+        polar(X, Y, 184, 193, 120, 3) +
+        repeat(
+          3,
+          (i) =>
+            arc(X, Y, 165, 120 * i - 85, 120 * i + 9, 16) + arc(X, Y, 148, 120 * i - 85, 120 * i + 19, 4),
+        ) +
+        circle(X, Y, 123, 5) +
+        circle(X, Y, 112, 3) +
+        repeat(31, (i) => {
+          const y = (i - 15) * 6.4,
+            R = Math.sqrt(101 ** 2 - y * y);
+          return line(X - R, Y + y, X + R, Y + y, 3.4);
+        }) +
+        circle(142, 260, 29, 6) +
+        circle(142, 260, 10) +
+        line(49, 260, 100, 260) +
+        circle(666, 260, 30, 3) +
+        circle(666, 260, 20) +
+        line(710, 260, 797, 260) +
+        star(210, 101, 23) +
+        star(598, 419, 23);
+      silk =
+        folio('AURORA') +
+        type(35, 466, '23.5 / N') +
+        type(690, 466, 'SOL 01') +
+        cross(143, 399) +
+        cross(666, 121) +
+        star(753, 176, 11) +
+        star(89, 344, 11);
+      break;
+    }
+    case 2: {
+      // A ruled wave. Every intermediate curve interpolates two shores.
+      const wave = (t) =>
+        'M30 ' +
+        n(143 + 295 * t) +
+        'C228 ' +
+        n(387 + 94 * t) +
+        ' 314 ' +
+        n(-4 + 305 * t) +
+        ' 468 ' +
+        n(152 + 205 * t) +
+        'C622 ' +
+        n(308 + 105 * t) +
+        ' 691 ' +
+        n(299 + 193 * t) +
+        ' 810 ' +
+        n(95 + 218 * t);
+      covered = repeat(21, (i) => line(36 + i * 38, 78, 36 + i * 38, 443, 3));
+      exposed =
+        repeat(21, (i) => p(wave(i / 20), i % 5 === 0 ? 4.7 : 3.2)) +
+        circle(582, 111, 54) +
+        circle(582, 111, 66, 3) +
+        repeat(6, (i) => circle(72 + i * 35, 117, 3 + i * 0.6));
+      silk =
+        folio('TIDAL STUDY') +
+        type(35, 471, 'PACIFIC') +
+        type(665, 471, '06 / 12') +
+        repeat(22, (i) => line(34 + i * 16, 66, 34 + i * 16, i % 5 ? 75 : 86, 2.4)) +
+        repeat(4, (i) => cross(673 + i * 38, 449 - 8 * i, 7));
+      break;
+    }
+    case 3: {
+      covered =
+        repeat(11, (i) => p('M' + xy(40 + i * 30, 448 - i * 16) + 'l390 -210', 4)) +
+        repeat(9, (i) => p('M' + xy(132 + i * 51, 42) + 'l260 140', 4));
+      // Two vanishing directions. Each pier has one solid and one engraved face.
+      for (let i = 0; i < 5; i++) {
+        const x = 112 + i * 137,
+          y = 302 - i * 46;
+        exposed += move(
+          x,
+          y,
+          p('M0 0L78 -39V109L0 148Z') +
+            p('M0 -10L78 -49L40 -68L-38 -29Z') +
+            repeat(5, (j) => line(-40 + j * 8, -19 + j * 4, -40 + j * 8, 128 + j * 4, 4)),
+        );
+      }
+      silk =
+        folio('PRISM') +
+        type(677, 466, 'ISO / 5') +
+        cross(202, 83) +
+        p('M396 461L759 280M753 302L773 273L739 272', 3) +
+        repeat(5, (i) => line(48, 228 - i * 17, 88 + i * 28, 208 - i * 31, 3));
+      break;
+    }
+    case 4: {
+      covered = repeat(11, (i) => circle(421, 260, 38 + i * 21, 4));
+      exposed = repeat(42, (i) =>
+        repeat(24, (j) => {
+          const x = 51 + 18 * i,
+            y = 70 + 16 * j,
+            r = Math.hypot(x - 420, (y - 255) * 1.45);
+          const v = Math.cos(r / 25 + 1.8 * Math.sin((x + y) / 87));
+          return v < -0.82 ? '' : circle(x, y, 2.5 + (v + 1) * 2.15);
+        }),
+      );
+      silk =
+        folio('ECHO FIELD') +
+        type(36, 467, '18 / 16') +
+        type(687, 467, 'MATRIX') +
+        line(244, 475, 636, 475, 2.5);
+      break;
+    }
+    case 5: {
+      covered = grid() + box(304, 141, 232, 232, 29);
+      exposed =
+        repeat(4, (k) =>
+          move(
+            420,
+            260,
+            repeat(10, (i) => {
+              const r = 83 + i * 15;
+              return p('M' + xy(-r + 60, -r) + 'h' + (2 * r - 80) + 'l20 20v14', 4) + circle(r, -r + 34, 6);
+            }),
+            90 * k,
+          ),
+        ) +
+        box(378, 218, 84, 84, 9, 6) +
+        cross(420, 260, 23) +
+        repeat(2, (k) =>
+          move(
+            420,
+            260,
+            repeat(9, (i) => p('M-385 ' + (-98 + 22 * i) + 'h' + (67 + i * 5) + 'l25 25', 5)),
+            180 * k,
+          ),
+        );
+      silk = folio('BUS') + type(725, 467, '9X2') + type(36, 467, 'AXIS') + cross(129, 108) + cross(711, 412);
+      break;
+    }
+    case 6: {
+      const coast = (x, y, r) =>
+        'M' +
+        repeat(96, (i) => {
+          const a = (i * Math.PI) / 48,
+            R = r * (1 + 0.14 * Math.sin(3 * a + r / 70) + 0.058 * Math.cos(7 * a));
+          return xy(x + 1.38 * R * Math.cos(a), y + R * Math.sin(a)) + ' ';
+        }) +
+        'Z';
+      covered = p(coast(411, 249, 183));
+      silk =
+        folio('RELIEF') +
+        type(701, 464, 'M / 25') +
+        repeat(19, (i) => p(coast(411, 249, 23 + 9 * i), i % 5 ? 2.6 : 5)) +
+        repeat(8, (i) => line(50, 401 - i * 22, 50 + (i % 4 ? 12 : 24), 401 - i * 22));
+      exposed =
+        circle(411, 249, 10) +
+        move(766, 136, p('M0 -39L16 27L0 15L-16 27Z')) +
+        repeat(4, (i) => box(40 + i * 40, 461, 34, 10));
+      break;
+    }
+    case 7: {
+      covered = repeat(11, (i) => box(39 + i * 70, 96, 57, 330));
+      silk =
+        folio('PITCH / MM') +
+        type(58, 141, '37.50', 164, 18, 0.9) +
+        repeat(76, (i) => line(45 + i * 10, 450, 45 + i * 10, i % 10 === 0 ? 400 : i % 5 ? 435 : 417)) +
+        repeat(8, (i) => type((i ? 31 : 40) + i * 100, 465, String(i * 10)));
+      exposed = line(42, 83, 799, 83, 6) + p('M405 352H435L420 382Z') + circle(772, 365, 13, 4);
+      break;
+    }
+    case 8: {
+      covered = repeat(17, (i) => line(80 + i * 42, 93, 80 + i * 42, 469, 5));
+      // An arch removed from a continuous silkscreen field.
+      silk = '<path fill-rule="evenodd" d="M71 72H769V448H71Z M240 438V285A180 180 0 0 1 600 285V438Z"/>';
+      silk += type(36, 34, 'PORTICO') + type(763, 465, id);
+      exposed =
+        circle(420, 240, 79) +
+        repeat(10, (i) => line(260 + i * 9, 335 + i * 10, 580 - i * 9, 335 + i * 10, 5));
+      break;
+    }
+    case 9: {
+      covered = repeat(16, (i) => line(59 + i * 48, 80, 59 + i * 48, 438, 12));
+      for (let j = 0; j < 7; j++)
+        for (let i = 0; i < 14; i++) {
+          const x = 106 + 48 * i,
+            y = 116 + 48 * j;
+          if ((i + j) % 2)
+            silk += move(
+              x,
+              y,
+              repeat(3, (k) => line(-9 + k * 9, -18, -9 + k * 9, 18, 4)),
+              45,
+            );
+          else
+            exposed += move(
+              x,
+              y,
+              repeat(3, (k) => line(-9 + k * 9, -18, -9 + k * 9, 18, 4)),
+              -45,
+            );
+        }
+      silk += folio('TWILL') + type(36, 465, 'WARP') + type(724, 465, 'WEFT');
+      break;
+    }
+    case 10: {
+      cuts = circle(513, 260, 118);
+      covered =
+        repeat(10, (i) => arc(513, 260, 161 + i * 8, 100, 260, 4)) +
+        repeat(9, (i) => repeat(11, (j) => circle(60 + i * 40, 60 + j * 40, 2)));
+      exposed =
+        circle(513, 260, 131, 5) +
+        arc(513, 260, 157, -85, 178, 11) +
+        arc(513, 260, 181, 23, 280, 4) +
+        polar(513, 260, 198, 214, 90) +
+        circle(224, 260, 54, 4) +
+        circle(224, 260, 41) +
+        line(48, 260, 153, 260, 4);
+      silk =
+        folio('ORBIT') +
+        type(36, 465, 'D / 23.6') +
+        star(141, 144, 22) +
+        cross(775, 261) +
+        star(247, 389, 10);
+      break;
+    }
+    case 11: {
+      for (let i = 0; i < 3; i++) {
+        const x = 266 + i * 154;
+        cuts += box(x - 28, 90, 56, 340, 28);
+        exposed += repeat(4, (k) =>
+          box(x - 40 - 9 * k, 78 - 9 * k, 80 + 18 * k, 364 + 18 * k, 40 + 9 * k, 4),
+        );
+      }
+      covered = repeat(8, (i) => box(40 + 16 * i, 97, 8, 320) + box(680 + 16 * i, 97, 8, 320));
+      silk =
+        folio('SLITS') +
+        type(743, 466, 'III') +
+        type(36, 466, 'WEB') +
+        repeat(3, (i) => cross(104, 185 + i * 75, 13));
+      break;
+    }
+    case 12: {
+      const scallops = repeat(6, () => 'a52 52 0 0 1 104 0a8 8 0 0 0 16 0');
+      outline = box(0, 0, 840, 520, 16);
+      cuts = p('M0 60Q0 52 8 52' + scallops + 'a52 52 0 0 1 104 0Q840 52 840 60V0H0Z');
+      covered = repeat(7, (i) => box(16 + 120 * i, 82, 88, 343, 42));
+      exposed = repeat(7, (i) =>
+        move(
+          60 + 120 * i,
+          52,
+          repeat(
+            4,
+            (j) =>
+              arc(0, 0, 14 + 9 * j, 180, 360, 4) +
+              line(-14 - j * 9, 0, -14 - j * 9, 305 + i * 8, 4) +
+              line(14 + j * 9, 0, 14 + j * 9, 305 - i * 8, 4),
+          ),
+        ),
+      );
+      silk = type(36, 464, 'ARCADE') + type(762, 464, id) + repeat(7, (i) => circle(60 + 120 * i, 204, 6));
+      break;
+    }
+    case 13: {
+      cuts = box(192, 154, 50, 212, 25) + box(598, 154, 50, 212, 25);
+      covered = box(330, 42, 180, 436, 21) + repeat(2, (i) => box(76 + i * 406, 60, 282, 400, 122, 6));
+      exposed =
+        repeat(2, (i) =>
+          move(
+            i ? 623 : 217,
+            260,
+            box(-38, -119, 76, 238, 38, 5) +
+              repeat(
+                12,
+                (j) =>
+                  line(-97, -155 + j * 28, -54, -155 + j * 28, 5) +
+                  line(54, -155 + j * 28, 97, -155 + j * 28, 5),
+              ) +
+              repeat(3, (j) => box(-28, -160 - j * 14, 56, 7) + box(-28, 153 + j * 14, 56, 7)),
+          ),
+        ) + repeat(8, (i) => box(380, 118 + i * 38, 80, 19, 9));
+      silk = folio('PAIR') + type(358, 462, 'C / C 40.6') + cross(72, 261, 19) + cross(768, 261, 19);
+      break;
+    }
+    case 14: {
+      covered = repeat(17, (i) => circle(420, 261, 88 + i * 10, 4));
+      exposed =
+        repeat(36, (i) =>
+          move(420, 260, p('M-4 -68 L-10 -147 L0 ' + (i % 3 ? -180 : -225) + ' L10 -147 L4 -68Z'), i * 10),
+        ) +
+        circle(420, 260, 51, 5) +
+        star(420, 260, 36) +
+        repeat(2, (k) =>
+          move(
+            420,
+            260,
+            repeat(9, (i) => line(246 + i * 16, -44 + i * 5, 246 + i * 16, 44 - i * 5, 6)),
+            180 * k,
+          ),
+        );
+      silk =
+        folio('HELIO') +
+        type(36, 468, 'AU') +
+        type(667, 468, 'EQUINOX') +
+        star(126, 120, 13) +
+        star(714, 400, 13);
+      break;
+    }
+    case 15: {
+      for (let i = 0; i < 10; i++)
+        for (let j = 0; j < 5; j++) {
+          const x = 96 + i * 72,
+            y = 116 + j * 72;
+          covered += move(
+            x,
+            y,
+            repeat(6, (k) => arc(-36, -36, 8.5 + k * 11, 0, 90, 6) + arc(36, 36, 8.5 + k * 11, 180, 270, 6)),
+            (i * i + j * 3 + i * j) % 7 < 3 ? 90 : 0,
+          );
+        }
+      exposed = repeat(5, (i) => circle(96 + i * 144, 116 + i * 72, 9)) + line(42, 466, 315, 466, 6);
+      silk = folio('UNDERPRINT') + type(613, 459, 'MASK / CU');
+      break;
+    }
+    case 16: {
+      covered =
+        repeat(13, (i) =>
+          move(
+            420,
+            265,
+            p('M-362 0L-150 ' + (-168 + i * 12) + 'H150L362 0L150 ' + (168 - i * 12) + 'H-150Z', 6),
+          ),
+        ) + repeat(17, (i) => line(260 + i * 20, 83, 260 + i * 20, 447, 4));
+      exposed =
+        repeat(2, (i) => move(i ? 782 : 58, 265, circle(0, 0, 20) + circle(0, 0, 34, 4))) +
+        box(398, 243, 44, 44, 6);
+      silk = folio('OXIDE') + type(36, 466, 'CLEAR') + type(725, 466, 'FR4');
+      break;
+    }
+    case 17: {
+      covered = repeat(12, (i) => circle(415, 259, 100 + i * 11, 4)) + line(43, 259, 795, 259, 4);
+      exposed = repeat(9, (i) => {
+        const x = 84 + i * 84,
+          y = 260 + 100 * Math.sin((i * Math.PI) / 4);
+        return circle(x, y, 13 + 2 * i) + circle(x, y, 24 + 2 * i, 3);
+      });
+      silk =
+        folio('LUNATION') +
+        type(36, 466, 'PHASE / 09') +
+        type(714, 466, 'HASL') +
+        repeat(
+          9,
+          (i) => line(84 + i * 84, 81, 84 + i * 84, 109, 3) + line(84 + i * 84, 410, 84 + i * 84, 437, 3),
+        );
+      break;
+    }
+    case 18: {
+      covered = grid();
+      for (let i = 0; i < 17; i++) {
+        const x = 64 + i * 38;
+        silk += p('M' + xy(x, 413) + 'v-97l89 -129v-104', 8);
+        exposed += p('M' + xy(x + 16, 413) + 'v-92l89 -129v-109', 6);
+      }
+      silk += folio('OFFSET') + type(36, 467, 'A + B') + type(686, 467, '1.60 MM');
+      break;
+    }
+    case 19: {
+      cuts = circle(91, 260, 29);
+      covered = box(162, 23, 645, 474, 4) + box(26, 23, 122, 155, 49) + box(26, 342, 122, 155, 49);
+      exposed =
+        circle(91, 260, 42, 5) +
+        type(209, 85, 'FR4', 134, 20, 1.05) +
+        repeat(38, (i) => box(214 + i * 14, 346, i % 3 === 0 ? 8 : 4, i % 4 ? 65 : 85));
+      silk =
+        move(67, 467, type(0, 0, 'ARCHIVE', 18, 3), -90) +
+        type(206, 274, 'LAMINATE / 019', 23, 4) +
+        repeat(4, (i) => circle(693, 157, 16 + i * 15, 5)) +
+        line(207, 322, 753, 322, 3) +
+        type(205, 465, 'MATERIAL SAMPLE');
+      break;
+    }
+    case 20: {
+      covered = box(243, 106, 166, 230, 6);
+      exposed =
+        box(431, 106, 166, 230, 6) + repeat(6, (i) => line(57, 406 + i * 12, 405, 406 + i * 12, 3 + i * 0.5));
+      silk =
+        folio('SWATCH') +
+        box(619, 106, 166, 230, 6) +
+        ['MASK', 'RELIEF', 'ENIG', 'INK'].map((t, i) => type(56 + i * 188, 352, t)).join('') +
+        repeat(6, (i) => line(436, 406 + i * 12, 785, 406 + i * 12, 2 + i * 0.5));
+      silk += box(55, 106, 166, 230, 6, 3);
+      break;
+    }
+  }
+  return { covered, exposed, silk, cuts, outline };
+}
+function render(c) {
+  const { covered, exposed, silk, cuts, outline } = compose(c);
+  const [mask, tone] = palettes[c.mask],
+    metal = c.finish === 'HASL' ? '#cbd1d3' : '#eac16e',
+    ink = c.mask === '白色' ? '#191b1d' : '#fff5dc';
+  const group = (key, color, contents) =>
+    '<g data-layer="' + key + '" fill="' + color + '" color="' + color + '">' + contents + '</g>';
+  const hole = c.id + '-open';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="84mm" height="52mm" viewBox="0 0 840 520" stroke-linecap="round" stroke-linejoin="round" role="img">
+<title>${c.title}</title><desc>PCB Art Reference · CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · pcbart.wiki-power.com/case/${c.id}/ · 84 × 52 mm concept only. Not CAM.</desc>
+${cuts ? `<defs><mask id="${hole}" maskUnits="userSpaceOnUse" x="0" y="0" width="840" height="520"><rect width="840" height="520" fill="white"/>${group('cuts', 'black', cuts)}</mask></defs>` : ''}
+<g${cuts ? ' mask="url(#' + hole + ')"' : ''}>
+${group('board', mask, outline)}
+${group('covered', tone, covered)}
+${group('exposed', metal, exposed)}
+${group('silk', ink, silk)}
+</g></svg>`;
+}
+fs.mkdirSync(path.join(pub, 'examples'), { recursive: true });
+for (const c of catalog.cases) fs.writeFileSync(path.join(pub, 'examples', c.id + '.svg'), render(c) + '\n');
+fs.writeFileSync(path.join(pub, 'catalog.js'), 'window.PCB_ART_CATALOG = ' + JSON.stringify(catalog) + ';\n');
+console.log('Rendered', catalog.cases.length, 'original specimens.');

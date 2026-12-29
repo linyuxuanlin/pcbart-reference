@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3eb"><title>StencilPro · PCB Art Reference</title><meta name="description" content="本地位图转可编辑 SVG 轮廓工具。支持 PNG、JPEG、WebP，调整阈值、反相和毫米尺寸，保留孔洞，近似筛查线宽、间隙和小孤岛，可下载 JSON 报告。"><meta name="robots" content="index,follow"><link rel="canonical" href="https://pcbart.wiki-power.com/stencilpro/"><meta property="og:type" content="website"><meta property="og:title" content="StencilPro · PCB Art Reference"><meta property="og:description" content="本地位图转可编辑 SVG 轮廓工具。支持 PNG、JPEG、WebP，调整阈值、反相和毫米尺寸，保留孔洞，近似筛查线宽、间隙和小孤岛，可下载 JSON 报告。"><meta property="og:url" content="https://pcbart.wiki-power.com/stencilpro/"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"StencilPro","description":"本地位图转可编辑 SVG 轮廓工具。支持 PNG、JPEG、WebP，调整阈值、反相和毫米尺寸，保留孔洞，近似筛查线宽、间隙和小孤岛，可下载 JSON 报告。","url":"https://pcbart.wiki-power.com/stencilpro/","inLanguage":"zh-CN","operatingSystem":"Web","applicationCategory":"DesignApplication","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/license/mit","featureList":["Local raster to editable SVG","Threshold and invert","Approximate width, gap and island screening","JSON export"]}</script></head><body><a class="skip-link" href="#main">跳到正文</a>
+<header class="mast"><div class="wrap nav"><a class="brand" href="../"><img src="../favicon.svg" width="37" height="37" alt="">PCB Art <span>Reference</span></a>
+<nav aria-label="主导航"><a href="../#library">参考库</a><a href="../stencilpro/" aria-current="page">StencilPro</a><a href="../#preflight">工艺预筛</a><a href="../guides/">指南</a><a href="../developers/">开发者</a><a href="../sources/">来源</a></nav>
+<div class="repo"><a href="https://github.com/linyuxuanlin/pcbart-reference" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div></header><main id="main" class="wrap docs stencilpro"><div class="intro"><div><span class="eyebrow">LOCAL TOOL / 01</span><h1>StencilPro</h1></div><p>将位图转成闭合 SVG 轮廓。图像在本机处理，不上传。</p></div>
+<noscript>本工具需要 JavaScript。也可以在本地用 CLI 处理灰度矩阵。</noscript>
+<div class="workbench">
+<form id="settings">
+<div class="buttons choose"><label class="primary file">选择图片 ↑<input id="raster" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="demo" type="button" class="secondary">恢复示例</button></div>
+<small>PNG / JPEG / WebP · 最大 10 MiB</small>
+<fieldset><legend>分色</legend><label class="slider">灰度阈值 <output id="level" for="threshold">128</output><input id="threshold" name="threshold" type="range" min="0" max="255" value="128"></label>
+<label class="check"><input type="checkbox" name="invert">反相，保留亮部</label></fieldset>
+<fieldset><legend>画布尺寸 · mm</legend><div class="field-row"><label>宽度<input type="number" step="any" min="0.001" max="1000" name="widthMm" value="60" required inputmode="decimal"></label><label>高度<input type="number" step="any" min="0.001" max="1000" name="heightMm" value="43.333" required inputmode="decimal"></label></div>
+<label class="check"><input type="checkbox" name="lock" checked>锁定原图比例</label></fieldset>
+<fieldset><legend>预筛下限 · 自定参考值</legend><div class="minimum"><label>线宽 mm<input type="number" step="any" min="0.001" max="1000" name="minWidth" value="0.3" required inputmode="decimal"></label><label>间隙 mm<input type="number" step="any" min="0.001" max="1000" name="minGap" value="0.3" required inputmode="decimal"></label><label>面积 mm²<input type="number" step="any" min="0.001" max="1000" name="minArea" value="0.25" required inputmode="decimal"></label></div></fieldset>
+</form>
+<section class="proof"><div class="proof-name proof-title"><b id="name">子午线 / Meridian</b><small id="resolution"></small></div>
+<div class="compare">
+<figure><figcaption>01　原图</figcaption><div><canvas id="original" aria-label="输入的位图"></canvas></div></figure>
+<figure><figcaption>02　轮廓预览<button type="button" id="inspect" disabled>放大 ↗</button></figcaption><div><div id="vector"></div></div></figure>
+</div>
+<div class="proof-stats" aria-live="polite"><p id="stats"></p><p id="feedback"></p></div>
+<div class="proof-name"><b>近似筛查</b><small>点选定位，白圈标最小值 · 最多 40 处</small></div>
+<div id="measurements"></div>
+<div class="buttons"><button class="primary" id="save-svg" disabled>导出 SVG ↓</button><button class="secondary" id="save-report" disabled>下载 JSON 报告</button></div>
+<small class="screen-note">横纵扫描可能重复计数，也可能漏掉斜向窄缝。导入 CAD 后请复测。</small>
+</section></div>
+<dialog id="detail" aria-labelledby="detail-title"><div class="modal-top"><h3 id="detail-title">轮廓细节</h3><div class="buttons"><button aria-label="缩小" id="zoom-out">−</button><output id="zoom-value"></output><button aria-label="放大" id="zoom-in">＋</button><button id="dismiss" aria-label="关闭">×</button></div></div><div id="viewport" tabindex="0" aria-label="可滚动的图形细节"><div id="enlarged"></div></div></dialog><script defer src="../detail.js"></script>
+<section class="section"><h2>怎样读这份报告</h2>
+<div class="plates"><article><h3>01　像素与尺寸</h3><p>静态图上限 1600 万像素，单边不超过 8192 px。长边超过 1200 px 时会等比缩小。透明区合成到白底，灰度小于阈值的像素进入前景。宽高包括空白边距，解锁后可拉伸。</p></article>
+<article><h3>02　短段、空隙与孤岛</h3><p>横纵扫描连续前景段和两端有前景的空段，按四连通区域计算面积。同一细节可能计入多段。对角点接触另列。尖角、斜边可能误报，斜向窄缝也可能漏报。红圈标出抽样位置，白圈标出其中的最小值。</p></article>
+<article><h3>03　导入 CAD</h3><p>沿像素边界追踪并合并直线，最多 12 万条像素边、2500 个闭环。SVG 以毫米标注尺寸，复合路径保留孔洞和阶梯边。导入后检查孔洞、比例、最窄处和层归属，另做 DRC 与工厂复核。</p></article></div>
+<p>「子午线」为本站原创位图示例，采用 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 ↗</a>。自有图片请按原授权使用。工具不会生成 Gerber 或判断可制造性。</p><a href="../developers/">本地 CLI 与 MCP 用法 ↗</a></section>
+<script defer src="../stencil.js"></script><script defer src="../stencil-ui.js"></script></main><footer class="wrap"><a class="brand" href="../"><img src="../favicon.svg" width="37" height="37" alt="">PCB Art <span>Reference</span></a><div><a href="../guides/">设计指南</a><a href="../developers/">MCP / CLI</a><a href="../sources/">来源与许可</a><a href="https://github.com/linyuxuanlin/pcbart-reference/issues" target="_blank" rel="noopener noreferrer">反馈 ↗</a></div>
+<small>概念图未经打样 · CC BY 4.0　/　Code MIT</small></footer></body></html>
