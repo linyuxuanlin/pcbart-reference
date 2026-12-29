@@ -1,0 +1,9 @@
+{
+  "profile": "fr4-2l-1oz-screening",
+  "finish": "ENIG",
+  "flags": {"exposed":true,"silk":true,"text":true,"slots":true,"vcut":false},
+  "measurements": {"copperWidth":0.22,"copperSpacing":0.18,"exposedWidth":0.20,"exposedSpacing":0.35,"maskBridge":0.12,"silkStroke":0.16,"silkTextHeight":0.85,"silkPadClearance":0.35,"copperEdge":0.48,"npthSlotWidth":1.05,"webWidth":0.9},
+  "slotToolDiameter": 1.4,
+  "insideRadius": 0.5,
+  "manual": {"outlineClosed":true,"netIsolation":false}
+}

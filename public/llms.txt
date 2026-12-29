@@ -1,0 +1,38 @@
+# PCB Art Reference
+
+> Open-source local-first PCB art reference library and conservative manufacturability screening. 20 original concepts; not Gerber, CAD DRC or factory DFM. Chinese content with bilingual titles.
+
+## Getting started
+- [Reference library](https://pcbart.wiki-power.com/): search original layer recipes, design techniques and fabrication risks.
+- [Design guide](https://pcbart.wiki-power.com/guides/): layer palette, cutouts and production checks.
+- [MCP and CLI](https://pcbart.wiki-power.com/developers/): setup for Codex/Claude and five read-only tools.
+- [Source repository](https://github.com/linyuxuanlin/pcbart-reference): code, SVG examples, tests.
+- [Provenance and license](https://pcbart.wiki-power.com/sources/): code MIT, original content CC BY 4.0; external links study only.
+
+## Machine-readable
+- [Catalog JSON](https://pcbart.wiki-power.com/catalog.json): cases, tags, layer recipes, caveats and source URLs.
+- [Rules JSON](https://pcbart.wiki-power.com/rules.json): conservative screening profile, thresholds and manual checks.
+
+## Original references
+- [极光环 · Aurora](https://pcbart.wiki-power.com/case/aurora-rings/): 金属同心环以断口制造节奏，留白给主视觉。 F.Cu 与 F.Mask 对齐的粗圆弧；F.SilkS 少量刻度；Edge.Cuts 为常规圆角矩形。
+- [潮汐流线 · Tide](https://pcbart.wiki-power.com/case/river-lines/): 几条非交叉的连续曲线形成流动感。 F.Cu 线条与 F.Mask 同形开窗；无电气连接的装饰铜单独评估。
+- [棱镜 · Prism](https://pcbart.wiki-power.com/case/prism-facets/): 多块大铜多边形形成反射明暗错觉。 F.Cu 多边形、F.Mask 开窗同形；局部保留阻焊形成层次。
+- [星点阵 · Starfield](https://pcbart.wiki-power.com/case/pixel-field/): 大小不同的金属点阵形成疏密渐变。 F.Cu 实心圆、F.Mask 开窗；可用独立无电气用途图形，而非把所有圆误作焊盘。
+- [线路迷宫 · Labyrinth](https://pcbart.wiki-power.com/case/circuit-labyrinth/): 用互不交叉的金属折线营造真实线路秩序。 F.Cu/F.Mask 形成装饰走线；F.SilkS 可做边界标签；真实电子电路需额外净表。
+- [等高线 · Topography](https://pcbart.wiki-power.com/case/contour-map/): 白色等高线在哑光底色上形成连续地形。 F.SilkS 白线；无额外露铜；主轮廓留出安全边距。
+- [刻度牌 · Meter](https://pcbart.wiki-power.com/case/type-grid/): 单色字符、短刻度与数轴产生仪器面板气质。 F.SilkS 刻度、数字与轮廓；F.Cu 仅保留必要装饰点。
+- [留白窗 · Negative](https://pcbart.wiki-power.com/case/ink-negative/): 白色块内挖去几何负形，以底色形成图案。 F.SilkS 以粗线或填充图形形成白块，负形是没有丝印的区域。
+- [织纹 · Weave](https://pcbart.wiki-power.com/case/guideline-weave/): 短线条交错排列，在小空间中表现手工质感。 F.SilkS 分离线段；不要增加不必要铜层。
+- [轨道窗 · Orbit](https://pcbart.wiki-power.com/case/orbit-window/): 在外形内部开圆窗，背景透出与金色轨道形成对话。 Edge.Cuts 独立封闭圆形内边界；F.Cu/F.Mask 周围留宽安全距离。
+- [三道光 · Slits](https://pcbart.wiki-power.com/case/slot-bridge/): 三条圆头开槽制造真实空间穿透。 Edge.Cuts 明确内部封闭槽轮廓；如用非镀通槽标注 NPTH；铜远离槽边。
+- [潮岸 · Scallop](https://pcbart.wiki-power.com/case/scallop-silhouette/): 边缘有连续凹曲线，本身形成独立物件轮廓。 Edge.Cuts 单一封闭外轮廓；凹口采用平滑圆弧并核对刀具半径。
+- [拼片 · Pair](https://pcbart.wiki-power.com/case/hinge-pair/): 不对称两个圆头槽提示可拼合的模块语言。 Edge.Cuts 两个独立封闭内槽；实际拼装要以板厚和机械公差建模。
+- [金墨 · Gilded](https://pcbart.wiki-power.com/case/gold-on-black/): 大面积黑色和局部金属块形成极简高反差。 F.Cu 实心块与 F.Mask 开窗；F.SilkS 最小白色标点。
+- [暗纹 · Shadow](https://pcbart.wiki-power.com/case/covered-copper/): 局部铜被阻焊覆盖，示意底材可能产生细微色差。 F.Cu 装饰区保持阻焊覆盖，只有少数 F.Mask 窗露出；白丝印细节。
+- [琥珀网 · Amber](https://pcbart.wiki-power.com/case/clear-mask/): 黑色底材与透明阻焊下铜纹，形成特殊工艺视觉。 参考透明阻焊服务的独立工艺；不要把普通黑色阻焊当透明。
+- [月面 · Silver](https://pcbart.wiki-power.com/case/silver-accents/): 银白金属区和白色丝印形成接近但不相同的层次。 F.Cu/F.Mask 局部开窗，选择相容 HASL 表面处理；F.SilkS 白线。
+- [双色版画 · Duotone](https://pcbart.wiki-power.com/case/dual-tone/): 金属与丝印在不同侧分区，形成简单可复用的版画秩序。 F.Cu/F.Mask for 金色块，F.SilkS 白形；避免白丝印覆盖露铜。
+- [样本标牌 · Specimen](https://pcbart.wiki-power.com/case/specimen-tag/): 中间主图、侧边编号与边框建立产品识别语言。 F.Cu/F.Mask 主图；F.SilkS 编号、边框；机械层外轮廓。
+- [工艺色卡 · Swatch](https://pcbart.wiki-power.com/case/calibration-tile/): 用六格不同层组合直接比较实际 PCB 表面。 不同区块组合 F.Cu、F.Mask、F.SilkS；保留空白区对照 FR4/阻焊。
+
+Do not assume a preview is a fabrication file; unknown measurements stay unknown. No paid API or account required.

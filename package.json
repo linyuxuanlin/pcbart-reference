@@ -1,0 +1,1 @@
+{"name":"pcbart-reference","version":"0.1.0","private":true,"description":"Original PCB art reference library, local CLI, MCP and conservative manufacturing screening.","scripts":{"build":"node scripts/build-gallery.cjs && node scripts/build-site.cjs","test":"node scripts/test.cjs","serve":"node scripts/serve.cjs"},"engines":{"node":">=18"},"license":"MIT"}

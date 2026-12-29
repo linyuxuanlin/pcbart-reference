@@ -1,0 +1,180 @@
+{
+  "profile": {
+    "id": "fr4-2l-1oz-screening",
+    "title": "普通刚性 FR4 · 2 层 · 1 oz",
+    "description": "本库偏保守的艺术板预筛余量。不是任何厂家的下单规格；特殊工艺、厚铜、薄板、柔性板及高精度工艺不适用。",
+    "source": "jlc",
+    "date": "2026-12-29"
+  },
+  "rules": [
+    {
+      "id": "copperWidth",
+      "label": "最细铜线/铜图形宽度",
+      "unit": "mm",
+      "target": 0.15,
+      "reference": "JLC 2 层 1 oz 常规走线能力 0.10 mm；艺术图形未保证。",
+      "source": "jlc",
+      "group": "铜层",
+      "unless": null
+    },
+    {
+      "id": "copperSpacing",
+      "label": "最窄铜图形间距",
+      "unit": "mm",
+      "target": 0.15,
+      "reference": "JLC 2 层 1 oz 常规走线间距 0.10 mm；建议留余量。",
+      "source": "jlc",
+      "group": "铜层",
+      "unless": null
+    },
+    {
+      "id": "exposedWidth",
+      "label": "最窄露铜图形宽度",
+      "unit": "mm",
+      "target": 0.3,
+      "reference": "自定艺术预筛目标；JLC 对未盖阻焊的 1 oz 线圈列 0.25 mm 宽度及 ENIG 要求，并非普适裸铜规格。",
+      "source": "jlc",
+      "group": "露铜与阻焊",
+      "unless": "exposed"
+    },
+    {
+      "id": "exposedSpacing",
+      "label": "最窄露铜图形间距",
+      "unit": "mm",
+      "target": 0.3,
+      "reference": "自定艺术预筛目标；JLC 裸铜线圈列 0.25 mm 间距，其他裸露图形需工厂确认。",
+      "source": "jlc",
+      "group": "露铜与阻焊",
+      "unless": "exposed"
+    },
+    {
+      "id": "maskBridge",
+      "label": "最窄阻焊桥",
+      "unit": "mm",
+      "target": 0.2,
+      "reference": "JLC 1 oz 部分颜色列 0.10 mm、黑白 0.13 mm；2 oz 列 0.20 mm。",
+      "source": "jlc",
+      "group": "露铜与阻焊",
+      "unless": "exposed"
+    },
+    {
+      "id": "silkStroke",
+      "label": "最细丝印笔画",
+      "unit": "mm",
+      "target": 0.2,
+      "reference": "JLC 丝印能力列 0.15 mm；预筛建议更宽。",
+      "source": "jlc",
+      "group": "丝印",
+      "unless": "silk"
+    },
+    {
+      "id": "silkTextHeight",
+      "label": "最小丝印文字高度",
+      "unit": "mm",
+      "target": 1.2,
+      "reference": "JLC 标示最低 1.0 mm；无文字可留空，不存在时关闭“含文字”。",
+      "source": "jlc",
+      "group": "丝印",
+      "unless": "text"
+    },
+    {
+      "id": "silkPadClearance",
+      "label": "丝印到焊盘/露铜间距",
+      "unit": "mm",
+      "target": 0.2,
+      "reference": "JLC 焊盘到丝印能力列 0.15 mm；露铜区也应避免丝印重叠。",
+      "source": "jlc",
+      "group": "丝印",
+      "unless": "silk"
+    },
+    {
+      "id": "copperEdge",
+      "label": "铜到铣边/槽边最短距离",
+      "unit": "mm",
+      "target": 0.4,
+      "reference": "JLC 常规铣边及铣槽铜退让 ≥0.20 mm；按艺术外形留余量。",
+      "source": "jlc",
+      "group": "机械边界",
+      "unless": null
+    },
+    {
+      "id": "copperVcut",
+      "label": "铜到 V-cut 边最短距离",
+      "unit": "mm",
+      "target": 0.5,
+      "reference": "JLC V-cut 铜退让 ≥0.40 mm；适用时复核。",
+      "source": "jlc",
+      "group": "机械边界",
+      "unless": "vcut"
+    },
+    {
+      "id": "npthSlotWidth",
+      "label": "最窄非镀通铣槽宽度",
+      "unit": "mm",
+      "target": 1.2,
+      "reference": "JLC 列非镀通槽最小宽度 1.0 mm，其他供应商不同。",
+      "source": "jlc",
+      "group": "机械边界",
+      "unless": "slots"
+    },
+    {
+      "id": "webWidth",
+      "label": "切口之间最窄剩余板材梁",
+      "unit": "mm",
+      "target": 1.5,
+      "reference": "自定概念阶段提醒值，非厂商结构保证；板厚、应力、位置和装配需工程评估。",
+      "source": "osh-outline",
+      "group": "机械边界",
+      "unless": "slots"
+    }
+  ],
+  "manual": [
+    {
+      "id": "outlineClosed",
+      "label": "外形与内切口为明确闭合轮廓，无重复、自交或孤立线段",
+      "source": "osh-outline"
+    },
+    {
+      "id": "netIsolation",
+      "label": "艺术铜、功能网络、天线区与元件之间已核对隔离及 DRC",
+      "source": "kicad"
+    },
+    {
+      "id": "gerberLayers",
+      "label": "逐层 Gerber + 钻孔复核：铜、阻焊、丝印、Edge.Cuts、PTH/NPTH",
+      "source": "kicad"
+    },
+    {
+      "id": "fabConfirmed",
+      "label": "已向选定工厂核实具体工艺、层数、板材、颜色、表面处理及刀具",
+      "source": "jlc"
+    }
+  ],
+  "disclaimer": "概念预筛，不是 Gerber 分析、KiCad DRC、电气/结构验证或工厂 DFM；须以具体工厂、板材、选项、Gerber 复核及实物打样为准。",
+  "sources": [
+    {
+      "id": "jlc",
+      "title": "JLCPCB · Rigid PCB capabilities",
+      "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+      "type": "manufacturer",
+      "scope": "刚性 FR4 工艺能力、阻焊桥、丝印、槽与板边；订购前确认具体选项。",
+      "rights": "公开厂家文档；仅链接与改写工艺事实，不复制网页或图像。"
+    },
+    {
+      "id": "kicad",
+      "title": "KiCad · PCB Editor manual",
+      "url": "https://docs.kicad.org/master/en/pcbnew/pcbnew.html",
+      "type": "documentation",
+      "scope": "F.Cu/F.Mask/F.SilkS/Edge.Cuts、DRC 与 Gerber 层含义。",
+      "rights": "公开文档；本库只引用链接与自写说明。"
+    },
+    {
+      "id": "osh-outline",
+      "title": "OSH Park · Board outlines",
+      "url": "https://docs.oshpark.com/submitting-orders/board-outline/",
+      "type": "manufacturer",
+      "scope": "封闭外形、多重挖空、铣刀半径等机械边界。仅代表该供应商服务。",
+      "rights": "公开厂家文档；仅供查证，不复制插图。"
+    }
+  ]
+}
