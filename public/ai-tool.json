@@ -1,0 +1,435 @@
+{
+  "schemaVersion": 1,
+  "name": "pcb-art-reference",
+  "version": "0.1.0",
+  "title": "PCB Art Reference",
+  "description": "Search original conceptual PCB artwork, inspect layer recipes, draft Markdown briefs, screen supplied measurements and trace small grayscale rasters to editable concept SVG.",
+  "links": {
+    "self": "https://pcbart.wiki-power.com/ai-tool.json",
+    "homepage": "https://pcbart.wiki-power.com/",
+    "documentation": "https://pcbart.wiki-power.com/developers/",
+    "catalog": "https://pcbart.wiki-power.com/catalog.json",
+    "rules": "https://pcbart.wiki-power.com/rules.json",
+    "sources": "https://pcbart.wiki-power.com/sources/",
+    "repository": "https://github.com/linyuxuanlin/pcbart-reference"
+  },
+  "licenses": {
+    "code": {
+      "id": "MIT",
+      "url": "https://opensource.org/license/mit"
+    },
+    "originalContent": {
+      "id": "CC-BY-4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "scope": "Attribute original SVGs, recipes and guides. External works and user images retain their own terms."
+  },
+  "protocol": "MCP",
+  "transport": "stdio",
+  "localOnly": true,
+  "readOnly": true,
+  "remoteApi": false,
+  "uploads": false,
+  "automaticOrdering": false,
+  "setup": {
+    "packageName": "pcbart-reference",
+    "private": true,
+    "node": ">=18",
+    "instructions": "Clone the repository and replace the placeholder with the absolute path to mcp.cjs in your private client configuration.",
+    "clientConfig": {
+      "mcpServers": {
+        "pcbart": {
+          "command": "node",
+          "args": [
+            "/absolute/path/pcbart-reference/mcp.cjs"
+          ]
+        }
+      }
+    }
+  },
+  "limits": {
+    "maxRequestLineUtf16CodeUnits": 1000000,
+    "screening": "Concept SVGs and raster reports are for preliminary screening only. No Gerber input or output, CAD editing, DRC, DFM, fabrication or production approval. Verify manufacturability independently.",
+    "caseIds": "Use IDs from search_cases or the catalog for get_case and build_brief. Keep local preview paths private.",
+    "review_spec": {
+      "profile": "fr4-2l-1oz-screening",
+      "measurements": "Nonnegative millimetres for rigid FR4, 2 layers, 1 oz. Missing or null measurements stay unknown for applicable checks. Manual checks are user declarations.",
+      "cornerRadius": "Requires a positive slotToolDiameter and a measured insideRadius."
+    },
+    "trace_stencil": {
+      "input": "Row-major gray array of exactly width × height samples. The entire JSON-RPC line must fit the request limit even when both dimensions fit. No image files.",
+      "units": "widthMm, heightMm, minWidth and minGap in mm, minArea in mm². The same range applies to the inferred heightMm.",
+      "maxPixelEdges": 120000,
+      "maxContours": 2500,
+      "maxSamplesPerCheck": 40,
+      "screening": "Approximate axis-aligned runs, gaps and four-connected islands. Diagonal details may be missed. Empty selections produce a report without SVG."
+    }
+  },
+  "tools": [
+    {
+      "name": "trace_stencil",
+      "description": "Trace a small row-major 8-bit grayscale raster to an editable SVG compound path and approximate report. Dimensions in mm, minimum area in mm².",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "gray"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "gray": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "invert": {
+            "type": "boolean"
+          },
+          "widthMm": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          },
+          "heightMm": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          },
+          "minWidth": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          },
+          "minGap": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          },
+          "minArea": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 1000
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_cases",
+      "description": "Search original PCB art reference concepts by Chinese or English keywords and technique. Returns 20 conceptual examples maximum.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "all",
+              "铜纹",
+              "丝印",
+              "切割",
+              "材质",
+              "构图"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_case",
+      "description": "Read an original concept with layer recipe, risk, provenance, source links and local vector preview. This is a concept, not production data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_rules",
+      "description": "Get conservative FR4 2-layer 1 oz art-board screening targets, original manufacturer sources and caveats.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "review_spec",
+      "description": "Screen actual user-supplied measurements; missing values stay unknown. Not CAD/DRC/DFM, does not read files or approve manufacture.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "string"
+              },
+              "finish": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "flags": {
+                "type": "object",
+                "properties": {
+                  "exposed": {
+                    "type": "boolean"
+                  },
+                  "silk": {
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "type": "boolean"
+                  },
+                  "slots": {
+                    "type": "boolean"
+                  },
+                  "vcut": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "measurements": {
+                "type": "object",
+                "properties": {
+                  "copperWidth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最细铜线/铜图形宽度 (mm)"
+                  },
+                  "copperSpacing": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最窄铜图形间距 (mm)"
+                  },
+                  "exposedWidth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最窄露铜图形宽度 (mm)"
+                  },
+                  "exposedSpacing": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最窄露铜图形间距 (mm)"
+                  },
+                  "maskBridge": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最窄阻焊桥 (mm)"
+                  },
+                  "silkStroke": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最细丝印笔画 (mm)"
+                  },
+                  "silkTextHeight": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最小丝印文字高度 (mm)"
+                  },
+                  "silkPadClearance": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "丝印到焊盘/露铜间距 (mm)"
+                  },
+                  "copperEdge": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "铜到铣边/槽边最短距离 (mm)"
+                  },
+                  "copperVcut": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "铜到 V-cut 边最短距离 (mm)"
+                  },
+                  "npthSlotWidth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "最窄非镀通铣槽宽度 (mm)"
+                  },
+                  "webWidth": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "切口之间最窄剩余板材梁 (mm)"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "manual": {
+                "type": "object",
+                "properties": {
+                  "outlineClosed": {
+                    "type": "boolean"
+                  },
+                  "netIsolation": {
+                    "type": "boolean"
+                  },
+                  "gerberLayers": {
+                    "type": "boolean"
+                  },
+                  "fabConfirmed": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "slotToolDiameter": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "insideRadius": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "spec"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "build_brief",
+      "description": "Create a practical Markdown design brief with 1 to 5 original reference recipes, provenance/links and fabrication warnings. Never exports Gerber.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "goal": {
+            "type": "string"
+          },
+          "constraints": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

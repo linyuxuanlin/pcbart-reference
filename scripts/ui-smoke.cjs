@@ -115,8 +115,16 @@ const base = process.env.TEST_URL || 'http://127.0.0.1:18766/',
     assert.equal(await page.locator('meta[name=description]').count(), 1);
     assert.match(await page.locator('link[rel=canonical]').getAttribute('href'), /case\/aurora-rings\/$/);
     assert.ok((await page.locator('ul.source-list a').count()) > 0);
+    await page.goto(new URL('developers/', base).href);
+    const descriptorURL = new URL('ai-tool.json', base).href;
+    const link = page.getByRole('link', { name: 'ai-tool.json', exact: true });
+    assert.ok(await link.isVisible());
+    const [response] = await Promise.all([page.waitForResponse(descriptorURL), link.click()]);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /^application\/json\b/);
+    assert.deepEqual(await response.json(), require('../public/ai-tool.json'));
     await context.close();
-    console.log('PASS no-JS static case, canonical, description and source links');
+    console.log('PASS no-JS static case, canonical, description, source links and developer descriptor');
   } finally {
     await browser.close();
   }

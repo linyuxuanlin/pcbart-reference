@@ -17,6 +17,7 @@ const write = (f, s) => {
   fs.writeFileSync(full, s + '\n');
 };
 const repo = 'https://github.com/linyuxuanlin/pcbart-reference';
+const descriptor = require('./ai-tool.cjs')(base, repo);
 const sourceMap = new Map(catalog.sources.map((s) => [s.id, s]));
 const categories = ['铜纹', '丝印', '切割', '材质', '构图'];
 const catLabels = {
@@ -364,7 +365,7 @@ args = ["/absolute/path/pcbart-reference/mcp.cjs"]</code></pre><h3>Claude Deskto
     .map(([n, d, a]) => `<div><h3><code>${n}</code></h3><p>${E(d)}</p><pre><code>${E(a)}</code></pre></div>`)
     .join(
       '',
-    )}</div></section><section class="panel"><h2>机器可读资源</h2><ul><li><a href="../catalog.json">catalog.json</a>：全部概念、来源及许可。</li><li><a href="../rules.json">rules.json</a>：预筛阈值与限制说明。</li><li><a href="../llms.txt">llms.txt</a>：AI 导览及稳定入口。</li><li><a href="../sitemap.xml">sitemap.xml</a>：静态案例与文档。</li></ul><p><a href="../stencilpro/">PCB Stencil Studio</a> 使用按行排列的 gray 灰度值（0 至 255）。width 和 height 为像素数，widthMm 和可选 heightMm 为画布毫米数。可选 threshold、invert、minWidth、minGap、minArea 与网页同义。CLI 省略 svg 可获取含报告的 JSON。MCP 仅传小矩阵，请求限 100 万字符。</p><p>建议 Agent 将原创概念转为设计 brief，再实测几何、审核授权与 DRC。本工具不执行购买、下单或 CAD 改写。</p></section>`,
+    )}</div></section><section class="panel"><h2>机器可读资源</h2><ul><li><a href="../ai-tool.json">ai-tool.json</a>：本地只读 MCP 的身份、版本、工具输入格式与限制。</li><li><a href="../catalog.json">catalog.json</a>：全部概念、来源及许可。</li><li><a href="../rules.json">rules.json</a>：预筛阈值与限制说明。</li><li><a href="../llms.txt">llms.txt</a>：AI 导览及稳定入口。</li><li><a href="../sitemap.xml">sitemap.xml</a>：静态案例与文档。</li></ul><p><a href="../stencilpro/">PCB Stencil Studio</a> 使用按行排列的 gray 灰度值（0 至 255）。width 和 height 为像素数，widthMm 和可选 heightMm 为画布毫米数。可选 threshold、invert、minWidth、minGap、minArea 与网页同义。CLI 省略 svg 可获取含报告的 JSON。MCP 仅传小矩阵，请求限 100 万字符。</p><p>建议 Agent 将原创概念转为设计 brief，再实测几何、审核授权与 DRC。本工具不执行购买、下单或 CAD 改写。</p></section>`,
 );
 
 const dimension = (name, label, value) =>
@@ -451,7 +452,9 @@ write(
     repo +
     '): code, SVG examples, tests.\n- [Provenance and license](' +
     base +
-    '/sources/): code MIT, original content CC BY 4.0; external links study only.\n\n## Machine-readable\n- [Catalog JSON](' +
+    '/sources/): code MIT, original content CC BY 4.0; external links study only.\n\n## Machine-readable\n- [ai-tool.json](' +
+    descriptor.links.self +
+    '): local read-only MCP identity, client setup, full tool input schemas and limits. No remote API, uploads or automatic ordering.\n- [Catalog JSON](' +
     base +
     '/catalog.json): cases, tags, layer recipes, caveats and source URLs.\n- [Rules JSON](' +
     base +
@@ -461,6 +464,7 @@ write(
       .join('\n') +
     '\n\nDo not assume a preview is a fabrication file; unknown measurements stay unknown. No paid API or account required.',
 );
+write('ai-tool.json', JSON.stringify(descriptor, null, 2));
 write('catalog.json', JSON.stringify(catalog, null, 2));
 write(
   'rules.json',

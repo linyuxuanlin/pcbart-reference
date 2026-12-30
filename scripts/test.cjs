@@ -61,11 +61,11 @@ let msgs = [
     params: {
       name,
       arguments: [
-        { query: '圆窗' },
+        { query: '圆窗', category: '切割', limit: 1 },
         { id: 'orbit-window' },
         {},
         { spec: require('../examples/review-demo.json') },
-        { ids: ['slot-bridge'] },
+        { ids: ['slot-bridge'], goal: 'Test brief' },
       ][i],
     },
   })),
@@ -82,24 +82,54 @@ msgs.push({
   method: 'tools/call',
   params: { name: 'trace_stencil', arguments: require('../examples/stencil.json') },
 });
-const mcp = spawnSync(process.execPath, ['mcp.cjs'], {
-  cwd: root,
-  input: msgs.map((x) => JSON.stringify(x)).join('\n') + '\n',
+const descriptor = require('../public/ai-tool.json');
+const lineLimit = descriptor.limits.maxRequestLineUtf16CodeUnits;
+assert.equal(lineLimit, 1000000);
+const ping = JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'ping' }).padEnd(lineLimit);
+const mcp = spawnSync(process.execPath, [path.join(root, 'mcp.cjs')], {
+  cwd: __dirname,
+  input: [...msgs.map((x) => JSON.stringify(x)), ping, ping + ' ', ''].join('\n'),
   encoding: 'utf8',
+  timeout: 10000,
 });
-assert.equal(mcp.status, 0);
-let outputs = mcp.stdout.trim().split('\n').map(JSON.parse);
-assert.equal(outputs.length, 9);
-assert.equal(outputs[1].result.tools.length, 6);
-assert.ok(outputs.slice(2, 7).every((x) => !x.result.isError));
+assert.equal(mcp.status, 0, mcp.stderr);
+const outputs = mcp.stdout.trim().split('\n').map(JSON.parse);
+assert.deepEqual(outputs.map((o) => o.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null]);
+assert.deepEqual(outputs[9].result, {});
+assert.equal(outputs[10].error.message, 'Request too large');
+const { serverInfo } = outputs[0].result;
+assert.deepEqual(serverInfo, { name: 'pcb-art-reference', version: '0.1.0' });
+assert.deepEqual({ name: descriptor.name, version: descriptor.version }, serverInfo);
+assert.deepEqual(descriptor.tools, outputs[1].result.tools);
+assert.deepEqual(descriptor.tools.map((t) => t.name).sort(), [
+  'build_brief', 'get_case', 'get_rules', 'review_spec', 'search_cases', 'trace_stencil',
+]);
+for (const tool of descriptor.tools) {
+  assert.equal(tool.inputSchema.type, 'object');
+  assert.equal(tool.inputSchema.additionalProperties, false);
+  assert.equal(tool.annotations.readOnlyHint, true);
+}
+function toolText(id) {
+  const { result } = outputs[id - 1];
+  assert.equal(result.isError, false);
+  return result.content[0].text;
+}
+assert.deepEqual(JSON.parse(toolText(3)).map((c) => c.id), ['orbit-window']);
+const example = JSON.parse(toolText(4));
+assert.equal(example.id, 'orbit-window');
+assert.equal(example.visualPath, path.join(root, 'public/examples/orbit-window.svg'));
+assert.deepEqual(JSON.parse(toolText(5)), require('../public/rules.json'));
+assert.deepEqual(JSON.parse(toolText(6)), r);
+assert.match(toolText(7), /Test brief[\s\S]*\[slot-bridge\]/);
 assert.equal(outputs[7].result.isError, true);
+require('./test-discovery.cjs');
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
 assert.ok(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8').includes('aurora-rings'));
 console.log(
   'PASS catalog, original SVG assets, source/license fields, search, measurement rules incl unknown/unsupported, CLI, six MCP tools, and 25 crawlable pages',
 );
-const stencil = JSON.parse(outputs[8].result.content[0].text);
+const stencil = JSON.parse(toolText(9));
 assert.equal(stencil.report.holes, 1);
 assert.equal(run('cli.cjs', 'stencil', 'examples/stencil.json', 'svg').stdout.trim(), stencil.svg);
 assert.deepEqual(JSON.parse(run('cli.cjs', 'stencil', 'examples/stencil.json').stdout), stencil);

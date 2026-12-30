@@ -11,6 +11,7 @@
 - [Provenance and license](https://pcbart.wiki-power.com/sources/): code MIT, original content CC BY 4.0; external links study only.
 
 ## Machine-readable
+- [ai-tool.json](https://pcbart.wiki-power.com/ai-tool.json): local read-only MCP identity, client setup, full tool input schemas and limits. No remote API, uploads or automatic ordering.
 - [Catalog JSON](https://pcbart.wiki-power.com/catalog.json): cases, tags, layer recipes, caveats and source URLs.
 - [Rules JSON](https://pcbart.wiki-power.com/rules.json): conservative screening profile, thresholds and manual checks.
 

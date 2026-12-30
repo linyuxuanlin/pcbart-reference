@@ -55,6 +55,8 @@ node cli.cjs stencil examples/stencil.json svg > contour.svg
 
 ## MCP
 
+[ai-tool.json](https://pcbart.wiki-power.com/ai-tool.json)（[本地副本](public/ai-tool.json)）列出服务器身份、版本、六个工具的完整输入 schema 和限制。构建时通过本地 `initialize` 和 `tools/list` 生成。MCP 服务器名为 `pcb-art-reference`，私有包名为 `pcbart-reference`。工具仅通过本地 stdio 只读运行，无远程 API，不上传文件或自动下单。
+
 在 MCP stdio 客户端添加服务器（替换为本地实际克隆路径）。不自动改全局客户端配置。
 
 Codex TOML:
