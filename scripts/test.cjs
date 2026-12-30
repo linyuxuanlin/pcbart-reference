@@ -123,6 +123,7 @@ assert.deepEqual(JSON.parse(toolText(6)), r);
 assert.match(toolText(7), /Test brief[\s\S]*\[slot-bridge\]/);
 assert.equal(outputs[7].result.isError, true);
 require('./test-discovery.cjs');
+require('./test-mcp-input.cjs');
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
 assert.ok(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8').includes('aurora-rings'));

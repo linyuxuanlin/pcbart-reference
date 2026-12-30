@@ -125,8 +125,49 @@ const definitions = [
   ...t,
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 }));
+// Validate against the very same schemas advertised by tools/list. This deliberately
+// implements only the fixed subset used by this local provider (not general JSON Schema).
+const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+function schemaType(value, type) {
+  switch (type) {
+    case 'object': return record(value);
+    case 'array': return Array.isArray(value);
+    case 'integer': return Number.isInteger(value);
+    case 'number': return typeof value === 'number' && Number.isFinite(value);
+    case 'string': return typeof value === 'string';
+    case 'boolean': return typeof value === 'boolean';
+    case 'null': return value === null;
+    default: return false;
+  }
+}
+function validateInput(schema, value, at = 'arguments') {
+  const invalid = () => { throw Error('Invalid tool arguments at ' + at); };
+  if (schema.type && ![].concat(schema.type).some((type) => schemaType(value, type))) invalid();
+  if (schema.enum && !schema.enum.includes(value)) invalid();
+  if (typeof value === 'number' && (!Number.isFinite(value) ||
+      (schema.minimum !== undefined && value < schema.minimum) ||
+      (schema.maximum !== undefined && value > schema.maximum))) invalid();
+  if (Array.isArray(value)) {
+    if ((schema.minItems !== undefined && value.length < schema.minItems) ||
+        (schema.maxItems !== undefined && value.length > schema.maxItems)) invalid();
+    if (schema.items) for (let i = 0; i < value.length; i++) validateInput(schema.items, value[i], at + '[]');
+  }
+  if (record(value)) {
+    const properties = schema.properties || {};
+    for (const key of schema.required || []) if (!Object.hasOwn(value, key)) invalid();
+    for (const key of Object.keys(value)) {
+      if (!Object.hasOwn(properties, key)) {
+        if (schema.additionalProperties === false) invalid();
+        continue;
+      }
+      validateInput(properties[key], value[key], at + '.' + key);
+    }
+  }
+}
 function execute(name, a = {}) {
-  if (!a || typeof a !== 'object' || Array.isArray(a)) throw Error('arguments must be an object');
+  const tool = definitions.find((t) => t.name === name);
+  if (!tool) throw Error('Unknown tool');
+  validateInput(tool.inputSchema, a);
   switch (name) {
     case 'trace_stencil':
       return require('./public/stencil.js').trace(a);
@@ -169,12 +210,17 @@ function write(id, result, error) {
   process.stdout.write(JSON.stringify(payload) + '\n');
 }
 function handle(msg) {
-  if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
-    write(msg?.id, null, { code: -32600, message: 'Invalid Request' });
+  const validId = msg?.id === null || typeof msg?.id === 'string' || (typeof msg?.id === 'number' && Number.isFinite(msg.id));
+  if (!record(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || (Object.hasOwn(msg, 'id') && !validId)) {
+    write(validId ? msg.id : null, null, { code: -32600, message: 'Invalid Request' });
     return;
   }
   if (!Object.hasOwn(msg, 'id')) return; // Notifications are never answered.
   const { id, method, params = {} } = msg;
+  if (!record(params)) {
+    write(id, null, { code: -32602, message: 'Invalid params' });
+    return;
+  }
   switch (method) {
     case 'initialize':
       write(id, {
@@ -197,7 +243,7 @@ function handle(msg) {
         break;
       }
       try {
-        const result = execute(params.name, params.arguments || {});
+        const result = execute(params.name, Object.hasOwn(params, 'arguments') ? params.arguments : {});
         write(id, {
           content: [
             { type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result, null, 2) },
