@@ -1,1 +1,59 @@
-{"name":"pcbart-reference","version":"0.1.0","private":true,"description":"Original PCB art reference library, local CLI, MCP and conservative manufacturing screening.","scripts":{"build":"node scripts/build-gallery.cjs && node scripts/build-site.cjs","test":"node scripts/test.cjs","serve":"node scripts/serve.cjs"},"engines":{"node":">=18"},"license":"MIT"}
+{
+  "name": "pcbart-reference",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Original PCB art reference library, local CLI, MCP and conservative manufacturing screening.",
+  "scripts": {
+    "build": "node scripts/build-gallery.cjs && node scripts/build-site.cjs",
+    "test": "node scripts/test.cjs && node scripts/test-package.cjs",
+    "serve": "node scripts/serve.cjs",
+    "pack:offline": "node scripts/test-package.cjs --output"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "bin": {
+    "pcbart": "cli.cjs",
+    "pcbart-mcp": "mcp.cjs"
+  },
+  "files": [
+    "./README.md",
+    "./LICENSE",
+    "./CONTENT-LICENSE.md",
+    "./cli.cjs",
+    "./mcp.cjs",
+    "./catalog.json",
+    "examples/review-demo.json",
+    "examples/stencil.json",
+    "public/ai-tool.json",
+    "public/core.js",
+    "public/stencil.js",
+    "public/rules.json",
+    "public/examples/aurora-rings.svg",
+    "public/examples/calibration-tile.svg",
+    "public/examples/circuit-labyrinth.svg",
+    "public/examples/clear-mask.svg",
+    "public/examples/contour-map.svg",
+    "public/examples/covered-copper.svg",
+    "public/examples/dual-tone.svg",
+    "public/examples/gold-on-black.svg",
+    "public/examples/guideline-weave.svg",
+    "public/examples/hinge-pair.svg",
+    "public/examples/ink-negative.svg",
+    "public/examples/orbit-window.svg",
+    "public/examples/pixel-field.svg",
+    "public/examples/prism-facets.svg",
+    "public/examples/river-lines.svg",
+    "public/examples/scallop-silhouette.svg",
+    "public/examples/silver-accents.svg",
+    "public/examples/slot-bridge.svg",
+    "public/examples/specimen-tag.svg",
+    "public/examples/type-grid.svg"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linyuxuanlin/pcbart-reference.git"
+  },
+  "homepage": "https://pcbart.wiki-power.com/"
+}

@@ -6,7 +6,8 @@ const readline = require('node:readline'),
   catalog = require('./catalog.json'),
   core = require('./public/core.js');
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
-const serverInfo = { name: 'pcb-art-reference', version: '0.1.0' };
+const serverInfo = { name: 'pcb-art-reference', version: require('./package.json').version };
+const caseIds = new Set(catalog.cases.map((c) => c.id));
 const definitions = [
   {
     name: 'trace_stencil',
@@ -168,6 +169,10 @@ function execute(name, a = {}) {
   const tool = definitions.find((t) => t.name === name);
   if (!tool) throw Error('Unknown tool');
   validateInput(tool.inputSchema, a);
+  // The shared engine includes the missing ID in its error. Keep caller data off the error channel.
+  if ((name === 'get_case' && !caseIds.has(a.id)) ||
+      (name === 'build_brief' && a.ids.some((id) => !caseIds.has(id))))
+    throw Error('Unknown case ID');
   switch (name) {
     case 'trace_stencil':
       return require('./public/stencil.js').trace(a);
@@ -200,7 +205,7 @@ function execute(name, a = {}) {
     case 'build_brief':
       return core.brief(catalog, a);
     default:
-      throw Error('Unknown tool: ' + name);
+      throw Error('Unknown tool');
   }
 }
 function write(id, result, error) {
@@ -209,13 +214,48 @@ function write(id, result, error) {
   else payload.result = result;
   process.stdout.write(JSON.stringify(payload) + '\n');
 }
-function handle(msg) {
-  const validId = msg?.id === null || typeof msg?.id === 'string' || (typeof msg?.id === 'number' && Number.isFinite(msg.id));
-  if (!record(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || (Object.hasOwn(msg, 'id') && !validId)) {
+// JSON.parse has already checked the bounded line's syntax, but can round numbers
+// and collapse duplicate keys. Walk only the structure needed to locate the root id.
+function validRequestId(line, id) {
+  if (typeof id !== 'string' && !Number.isSafeInteger(id)) return false;
+  function skipWhitespace(pos) {
+    while (pos < line.length && /\s/.test(line[pos])) pos++;
+    return pos;
+  }
+  let depth = 0, seen = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '{' || ch === '[') depth++;
+    else if (ch === '}' || ch === ']') depth--;
+    else if (ch === '"') {
+      const start = i;
+      for (i++; i < line.length && line[i] !== '"'; i++) {
+        if (line[i] === '\\') i++;
+      }
+      if (depth !== 1) continue;
+      const colon = skipWhitespace(i + 1);
+      if (line[colon] !== ':' || JSON.parse(line.slice(start, i + 1)) !== 'id') continue;
+      if (seen) return false;
+      seen = true;
+      if (typeof id === 'number') {
+        // Match the entire canonical integer, including its token boundary.
+        const value = skipWhitespace(colon + 1);
+        const token = String(id);
+        const end = skipWhitespace(value + token.length);
+        if (!line.startsWith(token, value) || (line[end] !== ',' && line[end] !== '}')) return false;
+      }
+    }
+  }
+  return seen;
+}
+function handle(msg, line) {
+  const hasId = record(msg) && Object.hasOwn(msg, 'id');
+  const validId = hasId && validRequestId(line, msg.id);
+  if (!record(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || (hasId && !validId)) {
     write(validId ? msg.id : null, null, { code: -32600, message: 'Invalid Request' });
     return;
   }
-  if (!Object.hasOwn(msg, 'id')) return; // Notifications are never answered.
+  if (!hasId) return; // Notifications are never answered.
   const { id, method, params = {} } = msg;
   if (!record(params)) {
     write(id, null, { code: -32602, message: 'Invalid params' });
@@ -266,7 +306,7 @@ readline.createInterface({ input: process.stdin, crlfDelay: Infinity }).on('line
     return;
   }
   try {
-    handle(JSON.parse(line));
+    handle(JSON.parse(line), line);
   } catch {
     write(null, null, { code: -32700, message: 'Parse error' });
   }

@@ -85,20 +85,22 @@ msgs.push({
 const descriptor = require('../public/ai-tool.json');
 const lineLimit = descriptor.limits.maxRequestLineUtf16CodeUnits;
 assert.equal(lineLimit, 1000000);
-const ping = JSON.stringify({ jsonrpc: '2.0', id: 10, method: 'ping' }).padEnd(lineLimit);
+const ping = '{"jsonrpc":"2.0","method":"ping","id":'.padEnd(lineLimit - 3) + '10}';
+const recovery = JSON.stringify({ jsonrpc: '2.0', id: 11, method: 'ping' });
 const mcp = spawnSync(process.execPath, [path.join(root, 'mcp.cjs')], {
   cwd: __dirname,
-  input: [...msgs.map((x) => JSON.stringify(x)), ping, ping + ' ', ''].join('\n'),
+  input: [...msgs.map((x) => JSON.stringify(x)), ping, ping + ' ', recovery, ''].join('\n'),
   encoding: 'utf8',
   timeout: 10000,
 });
 assert.equal(mcp.status, 0, mcp.stderr);
 const outputs = mcp.stdout.trim().split('\n').map(JSON.parse);
-assert.deepEqual(outputs.map((o) => o.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null]);
+assert.deepEqual(outputs.map((o) => o.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, null, 11]);
 assert.deepEqual(outputs[9].result, {});
 assert.equal(outputs[10].error.message, 'Request too large');
+assert.deepEqual(outputs[11].result, {});
 const { serverInfo } = outputs[0].result;
-assert.deepEqual(serverInfo, { name: 'pcb-art-reference', version: '0.1.0' });
+assert.deepEqual(serverInfo, { name: 'pcb-art-reference', version: require('../package.json').version });
 assert.deepEqual({ name: descriptor.name, version: descriptor.version }, serverInfo);
 assert.deepEqual(descriptor.tools, outputs[1].result.tools);
 assert.deepEqual(descriptor.tools.map((t) => t.name).sort(), [
@@ -123,7 +125,7 @@ assert.deepEqual(JSON.parse(toolText(6)), r);
 assert.match(toolText(7), /Test brief[\s\S]*\[slot-bridge\]/);
 assert.equal(outputs[7].result.isError, true);
 require('./test-discovery.cjs');
-require('./test-mcp-input.cjs');
+require('./test-mcp-input.cjs')();
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
 assert.ok(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8').includes('aurora-rings'));

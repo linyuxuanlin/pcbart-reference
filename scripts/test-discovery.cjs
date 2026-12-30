@@ -20,6 +20,10 @@ assert.equal(d.uploads, false);
 assert.equal(d.automaticOrdering, false);
 assert.equal(d.setup.packageName, 'pcbart-reference');
 assert.equal(d.setup.private, true);
+assert.deepEqual(d.setup.bin, require('../package.json').bin);
+assert.deepEqual(d.setup.installedClientConfig, {
+  mcpServers: { pcbart: { command: '/absolute/path/to/pcbart-mcp', args: [] } },
+});
 assert.deepEqual(d.setup.clientConfig, {
   mcpServers: { pcbart: { command: 'node', args: ['/absolute/path/pcbart-reference/mcp.cjs'] } },
 });

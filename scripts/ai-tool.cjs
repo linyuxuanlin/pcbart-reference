@@ -30,7 +30,8 @@ function discover() {
     throw Error('Invalid MCP discovery response');
   const { name, version } = replies[0].result.serverInfo;
   const { tools } = replies[1].result;
-  if (!name || !version || !tools.length || !tools.every((t) => t.name && t.inputSchema))
+  if (name !== 'pcb-art-reference' || version !== pkg.version) throw Error('MCP identity mismatch');
+  if (!tools.length || !tools.every((t) => t.name && t.inputSchema))
     throw Error('Incomplete MCP metadata');
   return { name, version, tools };
 }
@@ -69,8 +70,12 @@ module.exports = function descriptor(base, repo) {
       packageName: pkg.name,
       private: pkg.private,
       node: pkg.engines.node,
+      bin: pkg.bin,
       instructions:
-        'Clone the repository and replace the placeholder with the absolute path to mcp.cjs in your private client configuration.',
+        'Install the verified local archive offline and use the absolute pcbart-mcp bin path, or clone the repository and run mcp.cjs with Node. Configure stdio manually.',
+      installedClientConfig: {
+        mcpServers: { pcbart: { command: '/absolute/path/to/pcbart-mcp', args: [] } },
+      },
       clientConfig: {
         mcpServers: { pcbart: { command: 'node', args: ['/absolute/path/pcbart-reference/mcp.cjs'] } },
       },

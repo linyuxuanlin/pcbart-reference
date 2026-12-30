@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "pcb-art-reference",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "PCB Art Reference",
   "description": "Search original conceptual PCB artwork, inspect layer recipes, draft Markdown briefs, screen supplied measurements and trace small grayscale rasters to editable concept SVG.",
   "links": {
@@ -35,7 +35,19 @@
     "packageName": "pcbart-reference",
     "private": true,
     "node": ">=18",
-    "instructions": "Clone the repository and replace the placeholder with the absolute path to mcp.cjs in your private client configuration.",
+    "bin": {
+      "pcbart": "cli.cjs",
+      "pcbart-mcp": "mcp.cjs"
+    },
+    "instructions": "Install the verified local archive offline and use the absolute pcbart-mcp bin path, or clone the repository and run mcp.cjs with Node. Configure stdio manually.",
+    "installedClientConfig": {
+      "mcpServers": {
+        "pcbart": {
+          "command": "/absolute/path/to/pcbart-mcp",
+          "args": []
+        }
+      }
+    },
     "clientConfig": {
       "mcpServers": {
         "pcbart": {
