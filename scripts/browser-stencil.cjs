@@ -2,7 +2,7 @@ const assert = require('node:assert/strict'),
   fs = require('node:fs'),
   path = require('node:path');
 
-module.exports = async function exerciseStencil(p, base, out, width) {
+module.exports = async function exerciseStencil(p, base, out, width, en = false) {
   await p.goto(new URL('stencilpro/', base).href, { waitUntil: 'networkidle' });
   const traffic = [];
   const record = (r) => traffic.push(r.url());
@@ -16,6 +16,10 @@ module.exports = async function exerciseStencil(p, base, out, width) {
   };
   await ready();
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  if (en) {
+    assert.match(await $('#stats').innerText(), /contours?.*holes?.*vertices.*mm\/px/);
+    assert.match(await $('#measurements').innerText(), /Short runs[\s\S]*Narrow gaps[\s\S]*Small islands/);
+  }
   await p.screenshot({ path: path.join(out, 'stencil-' + width + '.png') });
   await $('#measurements button').first().click();
   assert.equal(await $('#vector ellipse[stroke=white]').count(), 1);
@@ -70,6 +74,11 @@ module.exports = async function exerciseStencil(p, base, out, width) {
   assert.equal(await $('[name=heightMm]').inputValue(), '6');
   const r = JSON.parse(await getFile('#save-report'));
   assert.doesNotMatch(JSON.stringify(r), /local\.png|"gray"|data:image|Meridian/);
+  if (en) {
+    assert.doesNotMatch(JSON.stringify(r), /[\p{Script=Han}]/u);
+    assert.match(r.disclaimer, /axis-aligned.*CAD DRC/);
+    assert.match(r.method, /four-connected/);
+  }
   assert.equal(r.holes, 1);
   assert.equal(r.components, 4);
   assert.equal(r.checks.island.count, 1);
@@ -87,6 +96,14 @@ module.exports = async function exerciseStencil(p, base, out, width) {
   assert.match(svg, /width="10mm" height="6mm"/);
   assert.match(svg, /fill-rule="evenodd"/);
   assert.doesNotMatch(svg, /ellipse|image|CC BY|local.png/);
+  for (const name of ['minWidth', 'minGap', 'minArea']) await $('[name=' + name + ']').fill('0.001');
+  await ready();
+  const changed = JSON.parse(await getFile('#save-report'));
+  for (const key of ['width', 'gap', 'island']) {
+    assert.equal(changed.checks[key].target, 0.001);
+    assert.equal(changed.checks[key].count, 0);
+  }
+  assert.equal(await $('#measurements button:disabled').count(), 3);
   await $('[name=invert]').check();
   await ready();
   assert.equal(JSON.parse(await getFile('#save-report')).pixels, 6000 - r.pixels);
@@ -102,7 +119,10 @@ module.exports = async function exerciseStencil(p, base, out, width) {
   assert.ok(Math.abs(enlarged.height / enlarged.width - 3) < 0.01);
   await $('#dismiss').click();
   await $('[name=heightMm]').fill('0');
-  await p.waitForFunction(() => document.querySelector('#feedback').textContent.includes('输入范围'));
+  await p.waitForFunction(
+    (text) => document.querySelector('#feedback').textContent.includes(text),
+    en ? 'input range' : '输入范围',
+  );
   assert.equal(await $('#save-svg').isDisabled(), true);
   await $('#demo').click();
   await ready();
@@ -116,7 +136,9 @@ module.exports = async function exerciseStencil(p, base, out, width) {
     return canvas.toDataURL().split(',')[1];
   });
   await $('#raster').setInputFiles({
-    name: 'square.png', mimeType: 'image/png', buffer: Buffer.from(square, 'base64'),
+    name: 'square.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(square, 'base64'),
   });
   await ready();
   await $('[name=widthMm]').fill('0.3');
@@ -128,9 +150,33 @@ module.exports = async function exerciseStencil(p, base, out, width) {
   await ready();
   await load('image/png', true);
   assert.equal(await $('#save-svg').isDisabled(), true);
-  assert.match(await $('#feedback').innerText(), /没有选中/);
+  assert.match(await $('#feedback').innerText(), en ? /No pixels selected/ : /没有选中/);
+  await $('[name=invert]').check();
+  await ready();
+  assert.match(await $('#feedback').innerText(), en ? /All pixels selected/ : /整个画面/);
+  const diagonal = await p.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 2;
+    const ctx = canvas.getContext('2d');
+    ctx.fillRect(0, 0, 1, 1);
+    ctx.fillRect(1, 1, 1, 1);
+    return canvas.toDataURL().split(',')[1];
+  });
+  await $('#raster').setInputFiles({
+    name: 'diagonal.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(diagonal, 'base64'),
+  });
+  await ready();
+  assert.match(
+    await $('#feedback').innerText(),
+    en ? /contacts: 1.*zero.*Coarse sampling/ : /对角点接触.*采样偏粗/,
+  );
   await $('#raster').setInputFiles({ name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('bad') });
-  await p.waitForFunction(() => document.querySelector('#feedback').textContent.includes('无法读取'));
+  await p.waitForFunction(
+    (text) => document.querySelector('#feedback').textContent.includes(text),
+    en ? 'Cannot read' : '无法读取',
+  );
   assert.equal(await $('#save-report').isDisabled(), true);
   assert.equal(await $('#vector svg').count(), 0);
   assert.equal(await $('#original').evaluate((c) => c.width), 0);

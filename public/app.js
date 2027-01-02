@@ -3,6 +3,8 @@
   const catalog = window.PCB_ART_CATALOG,
     core = window.PCBArtCore,
     $ = (id) => document.getElementById(id);
+  const en = window.PCBArtEnglish;
+  const t = (zh, english) => (en ? english : zh);
   const tiles = [...document.querySelectorAll('[data-case]')],
     selected = new Set(),
     sourceById = new Map(catalog.sources.map((s) => [s.id, s]));
@@ -42,7 +44,7 @@
         is = selected.has(tile.dataset.case);
       b.setAttribute('aria-pressed', is ? 'true' : 'false');
       b.textContent = is ? '✓' : '＋';
-      b.title = is ? '移出设计 Brief' : '加入设计 Brief';
+      b.title = is ? t('移出设计 Brief', 'Remove from brief') : t('加入设计 Brief', 'Add to brief');
       b.setAttribute('aria-label', b.title + ' ' + tile.querySelector('h3').textContent);
       b.disabled = selected.size >= 5 && !is;
     }
@@ -51,12 +53,12 @@
       b.classList.toggle('active', is);
       b.setAttribute('aria-pressed', String(is));
     });
-    $('result-count').textContent = visible.size + ' / ' + catalog.cases.length + ' 个参考';
+    $('result-count').textContent = visible.size + ' / ' + catalog.cases.length + t(' 个参考', ' concepts');
     $('result-count').classList.toggle('sr', !query && category === 'all');
     $('no-results').hidden = visible.size > 0;
     $('reset-filter').hidden = !query && category === 'all';
     $('brief-bar').hidden = !selected.size;
-    $('picked-count').textContent = '已选 ' + selected.size + ' / 5 个';
+    $('picked-count').textContent = en ? selected.size + ' / 5' : '已选 ' + selected.size + ' / 5 个';
     if ($('search').value !== query) $('search').value = query;
     syncURL();
   }
@@ -100,11 +102,26 @@
   $('clear-picked').addEventListener('click', () => {
     selected.clear();
     saveSelected();
+    $('search').focus();
   });
+  const compare = $('compare-dialog');
+  $('compare-open').addEventListener('click', () => {
+    $('comparison').innerHTML = [...selected]
+      .map((id) => {
+        const c = catalog.cases.find((item) => item.id === id);
+        return `<article><a href="case/${id}/"><img src="${t('', '../')}examples/${id}.svg" alt="">
+        <h3>${E(c.title)} ↗</h3></a><small>${E(c.technique)} / ${E(c.mask)} · ${E(c.finish)}</small>
+        <p>${E(c.layers)}</p><strong>${t('复核要点', 'What to check')}</strong><p>${E(c.risk)}</p></article>`;
+      })
+      .join('');
+    compare.showModal();
+  });
+  $('close-compare').addEventListener('click', () => compare.close());
   const dialog = $('brief-dialog');
+  const makeBrief = en ? en.brief.bind(null, core) : core.brief;
   function brief() {
     if (selected.size)
-      $('brief-text').value = core.brief(catalog, {
+      $('brief-text').value = makeBrief(catalog, {
         ids: [...selected],
         goal: $('brief-goal').value.trim() || undefined,
         constraints: $('brief-constraints').value.trim() || undefined,
@@ -133,7 +150,7 @@
   $('copy-brief').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText($('brief-text').value);
-      $('brief-status').textContent = '已复制';
+      $('brief-status').textContent = t('已复制', 'Copied');
     } catch {
       $('brief-text').focus();
       $('brief-text').select();
@@ -141,7 +158,9 @@
       try {
         ok = document.execCommand('copy');
       } catch {}
-      $('brief-status').textContent = ok ? '已复制' : '已选中文本，请手动复制';
+      $('brief-status').textContent = ok
+        ? t('已复制', 'Copied')
+        : t('已选中文本，请手动复制', 'Text selected. Copy it manually.');
     }
   });
   const f = $('review-form'),
@@ -183,11 +202,11 @@
     manual: { outlineClosed: true, netIsolation: false },
   };
   const statusText = {
-    pass: '满足预筛',
-    review: '需复核',
-    unknown: '未知',
-    reported: '已声明',
-    na: '不适用',
+    pass: t('满足预筛', 'Target met'),
+    review: t('需复核', 'Review'),
+    unknown: t('未知', 'Unknown'),
+    reported: t('已声明', 'Reported'),
+    na: t('不适用', 'N/A'),
   };
   function getSpec() {
     const flags = {},
@@ -199,7 +218,10 @@
     }
     const num = (k) => (fields[k].value === '' ? null : Number(fields[k].value));
     for (const r of core.RULES) if (!fields[r.id].disabled) measurements[r.id] = num(r.id);
-    for (const r of core.MANUAL) if (fields['manual-' + r.id].checked) manual[r.id] = true;
+    for (const r of core.MANUAL) {
+      const value = fields['manual-' + r.id].value;
+      if (value !== '') manual[r.id] = value === 'true';
+    }
     return {
       profile: fields.profile.value,
       finish: fields.finish.value || null,
@@ -211,50 +233,39 @@
     };
   }
   let lastReview = null;
+  function checkRow(c) {
+    const source = sourceById.get(c.source);
+    const measured = c.actual === null ? statusText.unknown : E(c.actual) + ' ' + c.unit;
+    const target = c.target === null ? t('待确认', 'Unconfirmed') : '≥ ' + E(c.target) + ' ' + c.unit;
+    return `<article class="check-result">
+      <header><strong>${E(c.label)}</strong><span class="status ${E(c.status)}">${statusText[c.status]}</span></header>
+      ${c.unit ? `<small>${t('实际', 'Measured')} ${measured} / ${t('预筛余量', 'Target')} ${target}</small>` : ''}
+      <p>${E(c.message)}</p>
+      ${c.reference ? '<small>' + E(c.reference) + '</small>' : ''}
+      <small><a href="${E(source.url)}" target="_blank" rel="noopener noreferrer">${E(source.title)} ↗</a></small>
+    </article>`;
+  }
   function displayReview(spec) {
-    const result = core.review(spec);
+    const raw = core.review(spec);
+    const result = en ? en.review(raw) : raw;
     lastReview = result;
-    $('review-results').innerHTML =
-      '<span class="eyebrow">RESULT / 预筛结果</span><h3>测量值预筛</h3><p>' +
-      E(result.supported ? result.profile.description : '所选工艺超出普通双层 FR4、1 oz 模板范围。请向板厂核实参数。') +
-      '</p><div class="check-counts">' +
-      ['pass', 'review', 'unknown', 'reported']
-        .map((k) => '<div><strong>' + result.counts[k] + '</strong><span>' + statusText[k] + '</span></div>')
-        .join('') +
-      '</div><p class="notice">' +
-      E(result.summary) +
-      '</p><div class="buttons"><button type="button" class="secondary" id="download-review">下载 JSON 报告</button></div><div>' +
-      result.checks
-        .map(
-          (c) =>
-            '<article class="check-result"><header><strong>' +
-            E(c.label) +
-            '</strong><span class="status ' +
-            E(c.status) +
-            '">' +
-            statusText[c.status] +
-            '</span></header>' +
-            (c.unit
-              ? '<small>实际 ' +
-                (c.actual === null ? '未知' : E(c.actual) + ' ' + c.unit) +
-                ' / 预筛余量 ' +
-                (c.target === null ? '待确认' : '≥ ' + E(c.target) + ' ' + c.unit) +
-                '</small>'
-              : '') +
-            '<p>' +
-            E(c.message) +
-            '</p>' +
-            (c.reference ? '<small>' + E(c.reference) + '</small>' : '') +
-            '<small><a href="' +
-            E(sourceById.get(c.source)?.url || '#') +
-            '" target="_blank" rel="noopener noreferrer">' +
-            E(sourceById.get(c.source)?.title || '来源') +
-            ' ↗</a></small></article>',
-        )
-        .join('') +
-      '</div><div class="rule-callout"><b>使用限制</b><p>' +
-      E(result.disclaimer) +
-      '</p></div>';
+    const description = result.supported
+      ? result.profile.description
+      : t(
+          '所选工艺超出普通双层 FR4、1 oz 模板范围。请向板厂核实参数。',
+          'Outside the standard rigid FR4, 2-layer, 1 oz profile. Check values with the fabricator.',
+        );
+    const counts = ['pass', 'review', 'unknown', 'reported']
+      .map((k) => `<div><strong>${result.counts[k]}</strong><span>${statusText[k]}</span></div>`)
+      .join('');
+    $('review-results').innerHTML = `
+      <span class="eyebrow">${t('RESULT / 预筛结果', 'PREFLIGHT')}</span>
+      <h3>${t('测量值预筛', 'Measurement results')}</h3><p>${E(description)}</p>
+      <div class="check-counts">${counts}</div><p class="notice">${E(result.summary)}</p>
+      <div class="buttons"><button type="button" class="secondary" id="download-review">${t('下载 JSON 报告', 'Download JSON report')}</button></div>
+      <div>${result.checks.map(checkRow).join('')}</div>
+      <div class="rule-callout"><b>${t('使用限制', 'Limitations')}</b><p>${E(result.disclaimer)}</p></div>`;
+    $('review-results').focus({ preventScroll: true });
     $('download-review').addEventListener('click', () =>
       download(JSON.stringify(lastReview, null, 2), 'pcbart-preflight.json', 'application/json'),
     );
@@ -266,7 +277,9 @@
       displayReview(getSpec());
       $('review-results').scrollIntoView({ block: 'start' });
     } catch (err) {
-      $('review-results').innerHTML = '<h3>输入需要修正</h3><p>' + E(err.message) + '</p>';
+      $('review-results').innerHTML = en
+        ? '<h3>Check your inputs</h3><p>Use nonnegative measurements in mm or leave values blank.</p>'
+        : '<h3>输入需要修正</h3><p>' + E(err.message) + '</p>';
     }
   });
   $('demo-review').addEventListener('click', () => {
@@ -276,27 +289,30 @@
     for (const r of core.RULES) fields[r.id].value = sample.measurements[r.id] ?? '';
     fields.slotToolDiameter.value = sample.slotToolDiameter;
     fields.insideRadius.value = sample.insideRadius;
-    for (const r of core.MANUAL) fields['manual-' + r.id].checked = sample.manual[r.id] === true;
+    for (const r of core.MANUAL) fields['manual-' + r.id].value = String(sample.manual[r.id] ?? '');
     applyFlags();
     displayReview(getSpec());
     $('review-results').scrollIntoView({ block: 'start' });
   });
+  const initialReview = $('review-results').innerHTML;
   f.addEventListener('reset', () =>
     setTimeout(() => {
       applyFlags();
       lastReview = null;
-      $('review-results').innerHTML =
-        '<span class="eyebrow">RESULT / 预筛结果</span><h3>等待测量</h3><p>填写实际毫米数，或先载入典型问题示例。</p><div class="rule-callout"><p>' +
-        E(core.DISCLAIMER) +
-        '</p></div>';
+      $('review-results').innerHTML = initialReview;
     }, 0),
   );
   f.addEventListener('input', () => {
     if (lastReview) {
       lastReview = null;
-      $('review-results').textContent = '输入已更改，请重新运行预筛。';
+      $('review-results').textContent = t(
+        '输入已更改，请重新运行预筛。',
+        'Inputs changed. Run preflight again.',
+      );
     }
   });
   applyFlags();
   render();
+  $('review-controls').disabled = false;
+  f.querySelector('[type=submit]').disabled = false;
 })();

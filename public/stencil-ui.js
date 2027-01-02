@@ -3,6 +3,8 @@
   const $ = (id) => document.getElementById(id),
     form = $('settings'),
     field = form.elements;
+  const en = window.PCBArtEnglish;
+  const t = (zh, english) => (en ? english : zh);
   const source = $('original'),
     ctx = source.getContext('2d', { willReadFrequently: true });
   const controls = ['threshold', 'widthMm', 'heightMm', 'minWidth', 'minGap', 'minArea'];
@@ -27,7 +29,11 @@
     if (!grid) return;
     if (!form.checkValidity()) {
       const input = form.querySelector('input:invalid');
-      return invalidate('请检查输入范围，' + input.labels[0].textContent + ' 须在 0.001 至 1000 之间。');
+      return invalidate(
+        en
+          ? 'Check the input range. ' + input.labels[0].textContent + ' must be between 0.001 and 1000.'
+          : '请检查输入范围，' + input.labels[0].textContent + ' 须在 0.001 至 1000 之间。',
+      );
     }
     try {
       const values = Object.fromEntries(controls.map((k) => [k, field[k].valueAsNumber]));
@@ -38,6 +44,7 @@
         else values.heightMm = values.widthMm / ratio;
       }
       result = StencilPro.trace({ ...grid, ...values, invert: field.invert.checked });
+      if (en) result.report = en.stencil(result.report);
       const { svg, report: r } = result;
       r.original = grid.original;
       if (grid.original.demo) {
@@ -49,7 +56,7 @@
           );
       }
       const { widthMm: w, heightMm: h } = values;
-      $('vector').innerHTML = svg || '空白';
+      $('vector').innerHTML = svg || t('空白', 'Empty');
       const s = $('vector').firstChild;
       if (svg) {
         s.setAttribute('width', '100%');
@@ -65,20 +72,20 @@
         Number(h.toFixed(4)) +
         ' mm  ·  ' +
         r.contours +
-        ' 条轮廓 / ' +
+        t(' 条轮廓 / ', r.contours === 1 ? ' contour / ' : ' contours / ') +
         r.holes +
-        ' 个孔洞  ·  ' +
+        t(' 个孔洞  ·  ', r.holes === 1 ? ' hole  ·  ' : ' holes  ·  ') +
         r.corners +
-        ' 个节点  ·  ' +
+        t(' 个节点  ·  ', ' vertices  ·  ') +
         pitch.join(' × ') +
         ' mm/px';
       $('feedback').textContent = r.warnings.join(' ');
       const rows = $('measurements');
       rows.replaceChildren();
       for (const [k, name] of [
-        ['width', '前景短段'],
-        ['gap', '横纵窄缝'],
-        ['island', '小孤岛'],
+        ['width', t('前景短段', 'Short runs')],
+        ['gap', t('横纵窄缝', 'Narrow gaps')],
+        ['island', t('小孤岛', 'Small islands')],
       ]) {
         const c = r.checks[k],
           btn = document.createElement('button');
@@ -88,9 +95,11 @@
           name +
           '</span><b>' +
           c.count +
-          (k === 'island' ? ' 个' : ' 段') +
+          t(k === 'island' ? ' 个' : ' 段', '') +
           '</b><small>' +
-          (c.minimum === null ? '无样本' : '最小 ' + Number(c.minimum.toPrecision(4)) + ' ' + c.unit) +
+          (c.minimum === null
+            ? t('无样本', 'No samples')
+            : t('最小 ', 'Min. ') + Number(c.minimum.toPrecision(4)) + ' ' + c.unit) +
           '</small>';
         btn.disabled = !c.count;
         btn.setAttribute('aria-pressed', 'false');
@@ -125,7 +134,11 @@
       $('inspect').disabled = $('save-svg').disabled = !svg;
       $('save-report').disabled = false;
     } catch (err) {
-      invalidate(err.message);
+      invalidate(
+        en
+          ? en.errors[err.message] || 'Unable to trace this image. Check dimensions and simplify the artwork.'
+          : err.message,
+      );
     }
   }
   function update(event) {
@@ -142,13 +155,20 @@
       // Keep the comparison frames stable while dragging the threshold.
       result = null;
       $('inspect').disabled = $('save-svg').disabled = $('save-report').disabled = true;
-      $('measurements').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      $('measurements')
+        .querySelectorAll('button')
+        .forEach((b) => {
+          b.disabled = true;
+        });
       if (key === 'threshold' && timer) return;
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        timer = undefined;
-        preview();
-      }, key === 'threshold' ? 50 : 90);
+      timer = setTimeout(
+        () => {
+          timer = undefined;
+          preview();
+        },
+        key === 'threshold' ? 50 : 90,
+      );
     }
   }
   function read(width, height, demo = false) {
@@ -171,7 +191,9 @@
       (width !== grid.width || height !== grid.height
         ? ' → ' + grid.width + ' × ' + grid.height + ' px'
         : '');
-    $('name').textContent = demo ? '子午线 / Meridian  ·  CC BY 4.0' : '本地图像';
+    $('name').textContent = demo
+      ? t('子午线 / Meridian  ·  CC BY 4.0', 'Meridian  ·  CC BY 4.0')
+      : t('本地图像', 'Local image');
     source.hidden = false;
     update({ target: field.lock });
   }
@@ -244,27 +266,38 @@
     }
     throw Error();
   }
+  class ImageInputError extends Error {}
   async function load(file) {
     if (!file) return;
     const id = ++revision;
     grid = null;
     source.hidden = true;
     source.width = 0;
-    $('name').textContent = '本地图像';
+    $('name').textContent = t('本地图像', 'Local image');
     $('resolution').textContent = '';
-    invalidate('正在读取…');
+    invalidate(t('正在读取…', 'Reading image…'));
     let bitmap;
     try {
-      if (file.size > 10 * 1024 * 1024) throw Error('文件超过 10 MiB，请先压缩。');
+      if (file.size > 10 * 1024 * 1024)
+        throw new ImageInputError(
+          t('文件超过 10 MiB，请先压缩。', 'File exceeds 10 MiB. Compress it first.'),
+        );
       const [w, h] = dimensions(new DataView(await file.arrayBuffer()));
       if (!w || !h || w * h > 16000000 || Math.max(w, h) > 8192)
-        throw Error('图像过大或尺寸异常，请缩至 1600 万像素、单边 8192 px 以内。');
+        throw new ImageInputError(
+          t(
+            '图像过大或尺寸异常，请缩至 1600 万像素、单边 8192 px 以内。',
+            'Invalid or oversized image. Use up to 16 million pixels and 8192 px per side.',
+          ),
+        );
       bitmap = await createImageBitmap(file);
       if (id !== revision) return;
       const { width, height } = bitmap,
         scale = Math.min(1, StencilPro.limits.side / Math.max(width, height));
       if (width * height !== w * h || Math.min(width, height) * scale < 1)
-        throw Error('图像比例或编码异常，请先裁切。');
+        throw new ImageInputError(
+          t('图像比例或编码异常，请先裁切。', 'Unsupported proportions or encoding. Crop the image first.'),
+        );
       source.width = Math.round(width * scale);
       source.height = Math.round(height * scale);
       ctx.imageSmoothingQuality = 'high';
@@ -273,9 +306,12 @@
     } catch (e) {
       if (id === revision)
         invalidate(
-          /^[\u4e00-\u9fff]/.test(e.message)
+          e instanceof ImageInputError
             ? e.message
-            : '无法读取图像。请使用有效的 PNG、JPEG 或 WebP 静态图。',
+            : t(
+                '无法读取图像。请使用有效的 PNG、JPEG 或 WebP 静态图。',
+                'Cannot read image. Choose a valid PNG, JPEG or WebP still image.',
+              ),
         );
     } finally {
       bitmap?.close();

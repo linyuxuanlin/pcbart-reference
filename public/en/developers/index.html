@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3eb"><title>MCP and CLI guide · PCB Art Reference</title><meta name="description" content="Run the local PCB Art Reference CLI and read-only MCP server. Search cases, build a brief, screen measurements and trace a small grayscale matrix."><meta name="robots" content="index,follow"><link rel="canonical" href="https://pcbart.wiki-power.com/en/developers/"><link rel="alternate" hreflang="zh-CN" href="https://pcbart.wiki-power.com/developers/"><link rel="alternate" hreflang="en" href="https://pcbart.wiki-power.com/en/developers/"><link rel="alternate" hreflang="x-default" href="https://pcbart.wiki-power.com/developers/"><meta property="og:type" content="website"><meta property="og:title" content="MCP and CLI guide · PCB Art Reference"><meta property="og:description" content="Run the local PCB Art Reference CLI and read-only MCP server. Search cases, build a brief, screen measurements and trace a small grayscale matrix."><meta property="og:url" content="https://pcbart.wiki-power.com/en/developers/"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"MCP and CLI guide","description":"Run the local PCB Art Reference CLI and read-only MCP server. Search cases, build a brief, screen measurements and trace a small grayscale matrix.","url":"https://pcbart.wiki-power.com/en/developers/","inLanguage":"en"}</script></head><body><a class="skip-link" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap nav"><a class="brand" href="../"><img src="../../favicon.svg" width="37" height="37" alt="">PCB Art <span>Reference</span></a>
+<nav aria-label="Main navigation"><a href="../#library">Library</a><a href="../stencilpro/">Stencil Studio</a><a href="../#preflight">Preflight</a><a href="../guides/">Guide</a><a href="../developers/" aria-current="page">Developers</a><a href="../sources/">Sources</a></nav>
+<a class="language" lang="zh-CN" hreflang="zh-CN" href="../../developers/">中文</a>
+<div class="repo"><a href="https://github.com/linyuxuanlin/pcbart-reference" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div></header><main id="main" class="wrap docs developers"><div class="intro"><div><span class="eyebrow">DEVELOPER / 03</span><h1>MCP and CLI</h1></div><p>Run locally on Node.js 18 or later. No dependencies, API keys or remote models are required.</p></div><section class="panel"><h2>Run the CLI</h2><pre><code>git clone https://github.com/linyuxuanlin/pcbart-reference.git
+cd pcbart-reference
+node cli.cjs search ENIG
+node cli.cjs get aurora-rings
+node cli.cjs brief aurora-rings,slot-bridge "Decorative panel"
+node cli.cjs rules
+node cli.cjs review examples/review-demo.json
+node cli.cjs sources
+node cli.cjs stencil examples/stencil.json svg &gt; contour.svg</code></pre>
+    <p>The English site translates the interface, briefs and report text. The CLI, MCP and shared JSON keep the original Chinese descriptions and category values. Search by ID, English title or finish. Use stable case IDs for retrieval and briefs.</p>
+    <p>Search and lookup return JSON. Briefs use Markdown. Review accepts measured values in mm for standard rigid FR4, 2 layers, 1 oz. Missing values stay unknown. Manual checks are user declarations. Concept SVGs are not Gerbers.</p>
+    <a href="https://github.com/linyuxuanlin/pcbart-reference" class="primary">Source code ↗</a></section>
+    <section class="panel"><h2>Local MCP over stdio</h2><p>Replace the absolute path with your local checkout. Restart the client, then call search_cases and pass a returned ID to get_case.</p>
+    <h3>Codex (TOML)</h3><pre><code>[mcp_servers.pcbart]
+command = "node"
+args = ["/absolute/path/pcbart-reference/mcp.cjs"]</code></pre>
+    <h3>Claude Desktop and other JSON clients</h3><pre><code>{
+  "mcpServers": {
+    "pcbart": {
+      "command": "node",
+      "args": ["/absolute/path/pcbart-reference/mcp.cjs"]
+    }
+  }
+}</code></pre></section>
+    <section class="panel"><h2>Six tools and example arguments</h2><div class="tool-list"><div><h3><code>trace_stencil</code></h3><p>Trace a grayscale matrix to SVG and a sampling report.</p><pre><code>{&quot;width&quot;:2,&quot;height&quot;:2,&quot;gray&quot;:[0,255,255,0],&quot;widthMm&quot;:6}</code></pre></div><div><h3><code>search_cases</code></h3><p>Search the 20 original concepts.</p><pre><code>{&quot;query&quot;:&quot;ENIG&quot;,&quot;limit&quot;:5}</code></pre></div><div><h3><code>get_case</code></h3><p>Read the recipe, evidence, license and local SVG path.</p><pre><code>{&quot;id&quot;:&quot;aurora-rings&quot;}</code></pre></div><div><h3><code>get_rules</code></h3><p>Read screening targets and their sources.</p><pre><code>{}</code></pre></div><div><h3><code>review_spec</code></h3><p>Screen supplied measurements in mm. Follow up with DRC and factory review.</p><pre><code>{&quot;spec&quot;:{&quot;measurements&quot;:{&quot;copperWidth&quot;:0.2}}}</code></pre></div><div><h3><code>build_brief</code></h3><p>Export a Markdown brief from one to five IDs.</p><pre><code>{&quot;ids&quot;:[&quot;aurora-rings&quot;,&quot;slot-bridge&quot;],&quot;goal&quot;:&quot;Decorative panel&quot;}</code></pre></div></div></section>
+    <section class="panel"><h2>Machine-readable resources</h2><ul>
+    <li><a href="../../ai-tool.json">ai-tool.json</a> · Server identity, setup, schemas and limits</li>
+    <li><a href="../../catalog.json">catalog.json</a> · Original concepts, sources and licenses</li>
+    <li><a href="../../rules.json">rules.json</a> · Screening targets and limitations</li>
+    <li><a href="../../llms.txt">llms.txt</a> · Bilingual site guide</li>
+    <li><a href="../../sitemap.xml">sitemap.xml</a> · Static pages in both languages</li></ul>
+    <p>For <a href="../stencilpro/">PCB Stencil Studio</a> supply width and height in pixels (1 to 1200 per side). Provide width × height integers from 0 to 255 in the row-major gray array. Set widthMm and optional heightMm in mm. Optional threshold, invert, minWidth and minGap (mm) and minArea (mm²) follow the web controls. Omit svg on the CLI for JSON including the report. Use small matrices for MCP. The whole request line must fit 1,000,000 UTF-16 code units.</p>
+    <p>Axis-aligned raster samples can miss diagonal details. Confirm rights and measurements independently. These tools provide no CAD edits, DRC, manufacturing validation, approval or ordering.</p></section></main><footer class="wrap"><a class="brand" href="../"><img src="../../favicon.svg" width="37" height="37" alt="">PCB Art <span>Reference</span></a><div><a href="../guides/">Design guide</a><a href="../developers/">MCP / CLI</a><a href="../sources/">Sources and license</a><a href="https://github.com/linyuxuanlin/pcbart-reference/issues" target="_blank" rel="noopener noreferrer">Feedback ↗</a></div>
+<small>Concepts only · Artwork CC BY 4.0 / Code MIT</small></footer></body></html>

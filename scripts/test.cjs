@@ -127,17 +127,17 @@ assert.equal(outputs[7].result.isError, true);
 require('./test-discovery.cjs');
 require('./test-mcp-input.cjs')();
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
-assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
+assert.equal((sitemap.match(/<loc>/g) || []).length, 50);
 assert.ok(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8').includes('aurora-rings'));
 console.log(
-  'PASS catalog, original SVG assets, source/license fields, search, measurement rules incl unknown/unsupported, CLI, six MCP tools, and 25 crawlable pages',
+  'PASS catalog, original SVG assets, source/license fields, search, measurement rules incl unknown/unsupported, CLI, six MCP tools, and 50 crawlable pages',
 );
 const stencil = JSON.parse(toolText(9));
 assert.equal(stencil.report.holes, 1);
 assert.equal(run('cli.cjs', 'stencil', 'examples/stencil.json', 'svg').stdout.trim(), stencil.svg);
 assert.deepEqual(JSON.parse(run('cli.cjs', 'stencil', 'examples/stencil.json').stdout), stencil);
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-assert.equal(new Set(urls).size, 25);
+assert.equal(new Set(urls).size, 50);
 for (const u of urls) {
   const html = fs.readFileSync(path.join(root, 'public', new URL(u).pathname, 'index.html'), 'utf8');
   assert.ok(html.includes('rel="canonical" href="' + u + '"'));
@@ -152,3 +152,4 @@ for (const c of catalog.cases) {
   assert.ok(c.use && c.technique && c.recipe.includes('mm'));
 }
 require('./test-stencil.cjs');
+require('./test-bilingual.cjs');

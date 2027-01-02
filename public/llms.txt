@@ -1,40 +1,47 @@
 # PCB Art Reference
 
-> Open-source local-first PCB art reference library and conservative manufacturability screening. 20 original concepts; not Gerber, CAD DRC or factory DFM. Chinese content with bilingual titles.
+> 20 original decorative PCB concepts in English and Simplified Chinese. No production files, electrical or mechanical design, CAD DRC, manufacturing validation or fabrication approval. Unknown measurements stay unknown.
 
-## Getting started
-- [Reference library](https://pcbart.wiki-power.com/): search original layer recipes, design techniques and fabrication risks.
-- [PCB Stencil Studio](https://pcbart.wiki-power.com/stencilpro/): local PNG, JPEG or WebP to closed editable SVG paths with holes. Millimetre scaling, threshold, inversion, approximate width, gap and island checks and JSON report. No upload or manufacturing validation.
-- [Design guide](https://pcbart.wiki-power.com/guides/): layer palette, cutouts and production checks.
-- [MCP and CLI](https://pcbart.wiki-power.com/developers/): setup for Codex/Claude and six read-only tools.
-- [Source repository](https://github.com/linyuxuanlin/pcbart-reference): code, SVG examples, tests.
-- [Provenance and license](https://pcbart.wiki-power.com/sources/): code MIT, original content CC BY 4.0; external links study only.
+## English
+- [Library](https://pcbart.wiki-power.com/en/): search materials, compare up to five concepts and export a Markdown brief.
+- [Preflight](https://pcbart.wiki-power.com/en/#preflight): screen supplied mm measurements for standard rigid 2-layer FR4 with 1 oz copper. Confirm capabilities and DFM separately.
+- [PCB Stencil Studio](https://pcbart.wiki-power.com/en/stencilpro/): local PNG, JPEG and WebP to editable SVG and JSON. Approximate axis-aligned raster samples of runs, gaps and islands may miss diagonal details. No uploads.
+- [Design guide](https://pcbart.wiki-power.com/en/guides/): layers, cutouts and checks.
+- [Developers](https://pcbart.wiki-power.com/en/developers/): Node.js CLI and six local read-only MCP tools.
+- [Sources](https://pcbart.wiki-power.com/en/sources/): code MIT, original content CC BY 4.0. External works retain their own terms.
+- [Repository](https://github.com/linyuxuanlin/pcbart-reference)
 
-## Machine-readable
-- [ai-tool.json](https://pcbart.wiki-power.com/ai-tool.json): local read-only MCP identity, client setup, full tool input schemas and limits. No remote API, uploads or automatic ordering.
-- [Catalog JSON](https://pcbart.wiki-power.com/catalog.json): cases, tags, layer recipes, caveats and source URLs.
-- [Rules JSON](https://pcbart.wiki-power.com/rules.json): conservative screening profile, thresholds and manual checks.
+## 简体中文
+- [参考库](https://pcbart.wiki-power.com/)
+- [PCB Stencil Studio](https://pcbart.wiki-power.com/stencilpro/)
+- [指南](https://pcbart.wiki-power.com/guides/)
+- [开发者](https://pcbart.wiki-power.com/developers/)
+- [来源](https://pcbart.wiki-power.com/sources/)
+
+## Shared machine resources
+The local CLI, MCP and JSON resources retain the original catalog, Chinese descriptions and stable IDs.
+- [ai-tool.json](https://pcbart.wiki-power.com/ai-tool.json): tool schemas, local setup and limits. No remote API or ordering.
+- [Catalog](https://pcbart.wiki-power.com/catalog.json): concepts, layers, credits and evidence links.
+- [Rules](https://pcbart.wiki-power.com/rules.json): targets and manual declarations.
 
 ## Original references
-- [极光环 · Aurora](https://pcbart.wiki-power.com/case/aurora-rings/): 把一圈金属拆成三段。细刻度连续绕行，粗弧的断口让视线停下来。 F.Cu 支撑圆盘与弧带，F.Mask 分别开出亮线。外围暗环保留阻焊，短注记放在 F.SilkS。
-- [潮汐流线 · Tide](https://pcbart.wiki-power.com/case/river-lines/): 两条岸线之间排进 21 道金线。波谷收紧，波峰展开，疏密来自线距。 F.Cu 上的曲线与直纹在交点连成一片。F.Mask 沿曲线开窗，其余直纹保留阻焊。丝印标尺退到上方。
-- [棱镜 · Prism](https://pcbart.wiki-power.com/case/prism-facets/): 五座折面沿斜轴升高。整面开窗、平行排线与紫色空隙分别承担亮面、侧面和缝。 F.Cu 托住连续亮面和侧面的窄条，F.Mask 定义两种肌理。斜向辅助线保留阻焊，方向箭头用丝印。
-- [回声场 · Echo](https://pcbart.wiki-power.com/case/pixel-field/): 同一片蓝色阻焊上，大点聚成波峰，小点在波谷消失。 F.Mask 在铜底上开圆点，底部暗环为覆阻焊铜纹。点阵不带钻孔，也不需要 F.Paste。
-- [方阵 · Labyrinth](https://pcbart.wiki-power.com/case/circuit-labyrinth/): 四组直角路径围住中央空地。每次转弯都切去一角，用圆点收尾。 红色阻焊覆盖底网。F.Cu 上画装饰折线和实心端点，F.Mask 露出折线，端点不钻孔。
-- [地貌 · Relief](https://pcbart.wiki-power.com/case/contour-map/): 每五道白线加重一道，读者可以沿着主线回到中央的金属原点。 F.SilkS 承担全部等值线，F.Cu 在下方铺出暗色地块。原点与方向针单独开窗。
-- [分度尺 · Pitch](https://pcbart.wiki-power.com/case/type-grid/): 三角游标对准 37.50 mm。上方放大读数，把小数点拉成一根短柱。 数字和刻线都在 F.SilkS。长金线和三角游标开窗，竖向分格为阻焊下的铜。
-- [拱下 · Portico](https://pcbart.wiki-power.com/case/ink-negative/): 在一块白墨中挖出拱门，露出蓝色底。门内的圆盘和倒影只占一层银灰。 F.SilkS 先做布尔差集，拱门内保留阻焊。圆盘和横线是 F.Cu 配合 F.Mask 开窗，拟用 HASL。
-- [斜织 · Twill](https://pcbart.wiki-power.com/case/guideline-weave/): 金白短线隔格换向，在接近交点的地方一起收笔，留下细小的紫色接缝。 一组斜纹用 F.SilkS，另一组用开窗金属。两组线在平面上错开，竖条底铜留在阻焊下。
-- [轨道窗 · Orbit](https://pcbart.wiki-power.com/case/orbit-window/): 偏心圆窗让背景成为图案的一部分。外面的金属环停在切边之前。 Edge.Cuts 内圈独立闭合，按非金属化内铣沟通。F.Cu 和 F.Mask 的第一道亮环与内窗同心，丝印独立定位。
-- [三道光 · Slits](https://pcbart.wiki-power.com/case/slot-bridge/): 三束光穿过等宽的长槽。每组回线都从槽壁向外重复偏移。 三条槽在 Edge.Cuts 上分别闭合。包边铜和开窗沿槽形走，槽与槽之间保留完整板材。
-- [连拱 · Arcade](https://pcbart.wiki-power.com/case/scallop-silhouette/): 七个拱顶直接决定板边。每个拱下的竖线长短不同，让下沿保持开放。 Edge.Cuts 是一条连续外轮廓。F.Cu 及开窗沿拱顶内收，丝印圆点标出各拱轴线。
-- [双耳 · Pair](https://pcbart.wiki-power.com/case/hinge-pair/): 两道竖槽关于中线对称，外侧梳齿标出穿带方向。 两条圆头槽按非金属化轮廓定义。F.Cu 和开窗绕开槽壁，F.SilkS 标注中心距。
-- [日芒 · Helio](https://pcbart.wiki-power.com/case/gold-on-black/): 长短两种金属片绕中心排列，黑色细缝一路通到外圈。 F.Cu 给每枚芒片留出支撑，F.Mask 决定亮面的边界，拟用 ENIG。底部暗环仍覆黑色阻焊。
-- [潜纹 · Underprint](https://pcbart.wiki-power.com/case/covered-copper/): 四分之一圆弧在绿色阻焊下相互衔接。五个开窗点给暗纹标出一条对角线。 底纹只画 F.Cu，F.Mask 保持覆盖。五个圆点单独补铜和开窗，丝印放在纹样外。
-- [琥珀网 · Oxide](https://pcbart.wiki-power.com/case/clear-mask/): 两端收束的铜网隔着透明阻焊显色。三个亮点才是真正的开窗。 设想黑芯 FR4 配透明阻焊。网格 F.Cu 完整盖油，只有两端与中心开 F.Mask，金属处理拟用 ENIG。
-- [月列 · Lunation](https://pcbart.wiki-power.com/case/silver-accents/): 九颗银灰圆点沿一条波形排列，圆盘和外圈同时放大。 圆点和细环都在 F.Cu 上开窗，拟用 HASL，丝印短线标记横坐标。图中银灰表示焊料外观。
-- [错版 · Offset](https://pcbart.wiki-power.com/case/dual-tone/): 同一道折线用金、白各印一次。两条线保持横向偏移，在转折处改变间距。 白线画在 F.SilkS，金线来自 F.Cu 与 F.Mask。紫色底从两条线之间露出。
-- [材质签 · Laminate](https://pcbart.wiki-power.com/case/specimen-tag/): 挂孔、材料代号和细密条纹各占一栏。先读 FR4，再沿下方基线找编号。 挂孔按直径 5.8 mm 的非金属化孔沟通。材料代号与装饰条纹开窗，辅助信息用丝印。
-- [工艺色卡 · Swatch](https://pcbart.wiki-power.com/case/calibration-tile/): 四块等大的色样从左到右只改变表层关系，下方两排细线则比较线宽。 依次为无铜盖油、有铜盖油、铜上开窗和白色丝印。首格白框只标边界，第三格拟用 ENIG。
-
-Do not assume a preview is a fabrication file; unknown measurements stay unknown. No paid API or account required.
+- [Aurora](https://pcbart.wiki-power.com/en/case/aurora-rings/) · [极光环 · Aurora](https://pcbart.wiki-power.com/case/aurora-rings/) · A ring of metal breaks into three arcs. Fine ticks run all the way around, while gaps in the broad bands give the eye a place to pause. F.Cu supports the disc and arcs. Separate F.Mask openings pick out the bright lines. The dark outer rings stay under solder mask, with short notes on F.SilkS.
+- [Tide](https://pcbart.wiki-power.com/en/case/river-lines/) · [潮汐流线 · Tide](https://pcbart.wiki-power.com/case/river-lines/) · Twenty-one gold lines run between two shores. The spacing tightens in the troughs and opens out at the crests. The curves and straight lines join at their intersections on F.Cu. Open F.Mask along the curves, leaving the remaining straight lines covered. Set the silkscreen scale above them.
+- [Prism](https://pcbart.wiki-power.com/en/case/prism-facets/) · [棱镜 · Prism](https://pcbart.wiki-power.com/case/prism-facets/) · Five faceted forms rise along a diagonal. Solid openings light the fronts, parallel strokes shade the sides and purple gaps separate the faces. F.Cu supports the broad faces and narrow side strips. F.Mask defines both textures. Keep diagonal guides under solder mask and draw the arrow in silkscreen.
+- [Echo](https://pcbart.wiki-power.com/en/case/pixel-field/) · [回声场 · Echo](https://pcbart.wiki-power.com/case/pixel-field/) · Large dots gather into crests on a single blue mask. The smallest dots disappear into the troughs. Circular F.Mask openings reveal copper above a background of masked copper rings. The dots have no drill holes and need no F.Paste.
+- [Labyrinth](https://pcbart.wiki-power.com/en/case/circuit-labyrinth/) · [方阵 · Labyrinth](https://pcbart.wiki-power.com/case/circuit-labyrinth/) · Four families of right-angle paths frame an empty square. Each turn cuts across a corner and each path ends in a dot. Red solder mask covers the grid. Draw decorative paths and solid endpoints on F.Cu. Reveal the paths through F.Mask and leave the dots undrilled.
+- [Relief](https://pcbart.wiki-power.com/en/case/contour-map/) · [地貌 · Relief](https://pcbart.wiki-power.com/case/contour-map/) · Every fifth white contour grows heavier, leading the eye back to the metal point at the center. F.SilkS carries every contour. A darker landmass sits below on F.Cu. Give the origin and compass pointer separate mask openings.
+- [Pitch](https://pcbart.wiki-power.com/en/case/type-grid/) · [分度尺 · Pitch](https://pcbart.wiki-power.com/case/type-grid/) · A triangular pointer marks 37.50 mm. The enlarged reading above turns the decimal point into a short vertical stroke. Place numbers and ticks on F.SilkS. Open the mask over the long gold line and triangular pointer. The vertical divisions are copper under solder mask.
+- [Portico](https://pcbart.wiki-power.com/en/case/ink-negative/) · [拱下 · Portico](https://pcbart.wiki-power.com/case/ink-negative/) · An arch cut out of white ink reveals blue beneath. The disc and its reflection share a single silver-gray tone. Subtract the arch from F.SilkS, leaving solder mask visible inside. Combine F.Cu and F.Mask openings for the disc and horizontal lines, with HASL as the proposed finish.
+- [Twill](https://pcbart.wiki-power.com/en/case/guideline-weave/) · [斜织 · Twill](https://pcbart.wiki-power.com/case/guideline-weave/) · Gold and white strokes change direction on alternate squares. They stop just short of each crossing, leaving a thin purple seam. One diagonal uses F.SilkS and the other exposed metal. Offset the two sets across the surface. Leave the vertical copper stripes under solder mask.
+- [Orbit](https://pcbart.wiki-power.com/en/case/orbit-window/) · [轨道窗 · Orbit](https://pcbart.wiki-power.com/case/orbit-window/) · An off-center circular window brings the background into the composition. The metal rings stop short of the cut edge. Close the inner loop independently on Edge.Cuts and specify a non-plated routed opening. Center the first bright F.Cu and F.Mask ring on the window. Position silkscreen separately.
+- [Slits](https://pcbart.wiki-power.com/en/case/slot-bridge/) · [三道光 · Slits](https://pcbart.wiki-power.com/case/slot-bridge/) · Three beams pass through long slots of equal width. Each nested outline echoes the slot wall at a greater distance. Close each of the three slots separately on Edge.Cuts. Copper borders and mask openings follow the slots. Leave the substrate intact between them.
+- [Arcade](https://pcbart.wiki-power.com/en/case/scallop-silhouette/) · [连拱 · Arcade](https://pcbart.wiki-power.com/case/scallop-silhouette/) · Seven arches form the board edge itself. Vertical lines of different lengths keep the lower side open. Use one continuous outer contour on Edge.Cuts. Inset F.Cu and the openings along the arches. Silkscreen dots mark their axes.
+- [Pair](https://pcbart.wiki-power.com/en/case/hinge-pair/) · [双耳 · Pair](https://pcbart.wiki-power.com/case/hinge-pair/) · Two vertical slots mirror each other across the centerline. Comb-like marks on the outside suggest the path of a strap. Specify both round-ended slots as non-plated contours. Keep F.Cu and mask openings away from the walls. Mark center spacing on F.SilkS.
+- [Helio](https://pcbart.wiki-power.com/en/case/gold-on-black/) · [日芒 · Helio](https://pcbart.wiki-power.com/case/gold-on-black/) · Long and short metal rays circle the center. Fine black seams reach all the way to the outer ring. F.Cu supports each ray and F.Mask defines its bright edges. ENIG is the proposed finish. The dark rings beneath retain black solder mask.
+- [Underprint](https://pcbart.wiki-power.com/en/case/covered-copper/) · [潜纹 · Underprint](https://pcbart.wiki-power.com/case/covered-copper/) · Quarter circles meet under green solder mask. Five exposed dots draw a diagonal across the quiet pattern. Draw the background only on F.Cu and keep the mask intact over it. Add copper and individual F.Mask openings for five dots. Place silkscreen outside the pattern.
+- [Oxide](https://pcbart.wiki-power.com/en/case/clear-mask/) · [琥珀网 · Oxide](https://pcbart.wiki-power.com/case/clear-mask/) · A copper mesh tapers at both ends under clear solder mask. Only three bright spots are actual openings. The concept pairs black-core FR4 with clear solder mask. Cover the entire F.Cu mesh. Open F.Mask only at the ends and center, with ENIG proposed for the finish.
+- [Lunation](https://pcbart.wiki-power.com/en/case/silver-accents/) · [月列 · Lunation](https://pcbart.wiki-power.com/case/silver-accents/) · Nine silver-gray dots follow a wave. Each disc grows in step with its surrounding ring. Expose the discs and thin rings on F.Cu, with HASL proposed for the finish. Short silkscreen ticks mark the horizontal positions. Silver-gray suggests the appearance of solder.
+- [Offset](https://pcbart.wiki-power.com/en/case/dual-tone/) · [错版 · Offset](https://pcbart.wiki-power.com/case/dual-tone/) · A bent line appears twice, once in gold and once in white. The horizontal offset stays visible as spacing changes at the bends. Draw white lines on F.SilkS and gold lines with F.Cu and F.Mask. Let the purple ground show between them.
+- [Laminate](https://pcbart.wiki-power.com/en/case/specimen-tag/) · [材质签 · Laminate](https://pcbart.wiki-power.com/case/specimen-tag/) · A hanging hole, material code and fine stripes occupy separate zones. Read FR4 first, then follow the baseline to the number. Specify a 5.8 mm diameter non-plated hanging hole. Open the mask over the material code and decorative stripes. Use silkscreen for supporting text.
+- [Swatch](https://pcbart.wiki-power.com/en/case/calibration-tile/) · [工艺色卡 · Swatch](https://pcbart.wiki-power.com/case/calibration-tile/) · Four equal swatches isolate changes in the surface layers. Two rows of fine lines below compare stroke widths. From left to right, compare mask over bare substrate, mask over copper, exposed copper and white silkscreen. The white frame only marks the first boundary. ENIG is proposed for the third swatch.

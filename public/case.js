@@ -13,14 +13,16 @@
     button.onclick = () => {
       const visible = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(visible));
-      group.style.display = visible ? '' : 'none';
+      if (visible) group.removeAttribute('display');
+      else group.setAttribute('display', 'none');
     };
   }
   document.getElementById('restore').onclick = () => {
     for (const button of buttons) if (button.getAttribute('aria-pressed') === 'false') button.click();
   };
   document.getElementById('case-brief').addEventListener('click', () => {
-    const text = core.brief(catalog, { ids: [id] }),
+    const en = window.PCBArtEnglish;
+    const text = en ? en.brief(core, catalog, { ids: [id] }) : core.brief(catalog, { ids: [id] }),
       blob = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' })),
       a = document.createElement('a');
     a.href = blob;

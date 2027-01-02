@@ -64,6 +64,7 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pcbart-build-'));
 try {
   for (const file of [
     'mcp.cjs', 'catalog.json', 'package.json', 'public/core.js', 'public/stencil.js',
+    'scripts/catalog-en.cjs', 'scripts/docs-en.cjs', 'public/presentation-en.js',
     'scripts/ai-tool.cjs', 'scripts/build-gallery.cjs', 'scripts/build-site.cjs',
   ]) {
     fs.cpSync(path.join(root, file), path.join(dir, file));
